@@ -754,19 +754,16 @@ export const READ_ANS_TYPES = (() => {
 /* ============================ 阅读按篇章 ============================ */
 // 每卷 11 道阅读选择：前 3 = A 篇，中 4 = B 篇，后 4 = C 篇（四套卷题号不同但结构一致）
 export const READ_BY_PASSAGE = (() => {
+  // 只按卷面实际标的字母分组：A/B/C 就是「阅读选择」这一大题的三篇。
+  // 第六大题的简答篇虽然也是独立文章，但卷面不标字母，不并进这里——
+  // 并进来会让人以为卷面上有四篇阅读。简答的构成与考法在页面另一节单独讲。
   const sel = LEDGER.filter((q) => q.seg === '阅读选择' && !q.bonus);
-  // 第四篇 = 第六大题的简答篇。卷面**不标字母**（只有 A/B/C 有字母），
-  // 但它是独立的一篇文章、15.5 分/年，比任何单篇选择分值都高。
-  // 备考口径上它是「第四篇」，所以这里给它 key='D'，并在页面上说明
-  // 「卷面没有 D 这个字母」——不能让学生考场上找 D 篇。
-  const ans = LEDGER.filter((q) => q.seg === '阅读简答' && !q.bonus);
-  const G = { A: [], B: [], C: [], D: [] };
+  const G = { A: [], B: [], C: [] };
   for (const p of PAPER_STATS) {
     const qs = sel.filter((q) => q.p === p.id);
     qs.slice(0, 3).forEach((q) => G.A.push(q));
     qs.slice(3, 7).forEach((q) => G.B.push(q));
     qs.slice(7).forEach((q) => G.C.push(q));
-    ans.filter((q) => q.p === p.id).forEach((q) => G.D.push(q));
   }
   return Object.entries(G).map(([k, qs]) => {
     const fam = {}, diff = { easy: 0, mid: 0, hard: 0 };
@@ -780,21 +777,18 @@ export const READ_BY_PASSAGE = (() => {
     const famList = Object.entries(fam)
       .map(([name, n]) => ({ name, n, pct: Math.round((n / qs.length) * 100) }))
       .sort((a, b) => b.n - a.n);
-    const midAndUp = diff.mid + diff.hard;
     return {
       key: k,
-      title: k === 'D' ? '第四篇 · 简答' : `${k} 篇`,
+      title: `${k} 篇`,
       count: qs.length,
       perPaper: +(qs.length / N_PAPERS).toFixed(1),
       scorePerYear: +(score / N_PAPERS).toFixed(1),
       famList,
       diff,
-      midPct: Math.round((midAndUp / qs.length) * 100),
+      midPct: Math.round(((diff.mid + diff.hard) / qs.length) * 100),
       hardPct: Math.round((diff.hard / qs.length) * 100),
       // 主题型 = 占比最高的那类
       mainFam: famList[0]?.name || '',
-      // 是否卷面标字母：D 篇不标，页面要显式说明
-      lettered: k !== 'D',
     };
   });
 })();
