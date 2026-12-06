@@ -699,7 +699,7 @@ for (const f of ALL_HTML) {
   ok(html.includes('按篇章备考'), '阅读页有「按篇章备考」节');
   ok(html.includes('按题型给动作'), '阅读页保留「按题型给动作」节');
 
-  // 三篇都要展示，且各自的题型占比与中档比例要与派生值一致
+  // 每篇都要展示，且各自的题型占比与中档比例要与派生值一致
   for (const g of READ_BY_PASSAGE) {
     ok(html.includes(g.title), `阅读页含「${g.title}」`);
     ok(html.includes(`中档及以上 ${g.midPct}%`), `${g.title} 的中档比例 ${g.midPct}% 已上页`);
@@ -708,8 +708,35 @@ for (const f of ALL_HTML) {
     }
   }
 
-  // 篇章特征自洽：A 篇最易、C 篇最难（中档比例递增）
-  const [A, B, C] = READ_BY_PASSAGE;
+  /* 第四篇（简答）必须存在且上页。
+     ⚠ 2026-12-06 教训：原断言写的是 `const [A, B, C] = READ_BY_PASSAGE`，
+     第四篇被解构掉；而「每篇都在页面上」那条循环遍历的是全部，
+     所以 READ_BY_PASSAGE 只有三篇时也全绿——断言跟着数据走，就发现不了数据缺一项。
+     这里先断言篇数与 key 集合，再断言 D 篇在页面上的存在与说明。 */
+  ok(READ_BY_PASSAGE.length === 4, `阅读页按 ${READ_BY_PASSAGE.length} 篇派生（应为 4：A/B/C + 简答篇）`);
+  ok(READ_BY_PASSAGE.map((g) => g.key).join('') === 'ABCD', '四篇 key 依次为 A/B/C/D');
+  // key 齐全不等于有内容：G 里空组也会产出 {key:'D', count:0}。
+  // 必须再查每篇题数 > 0，否则「第四篇整组没数据」会伪装成「第四篇存在」。
+  for (const g of READ_BY_PASSAGE) {
+    ok(g.count > 0 && g.famList.length > 0, `${g.title} 有实际题目（${g.count} 题）`);
+  }
+  {
+    const d = READ_BY_PASSAGE.find((g) => g.key === 'D');
+    ok(!!d, '存在第四篇（简答）');
+    ok(!!d && d.lettered === false, '第四篇标记为「卷面不标字母」');
+    ok(html.includes('卷面没有「D」这个字母'), '页面显式说明卷面没有 D 字母（防止考场上找 D 篇）');
+    // 第四篇的分值必须不低于任何单篇选择——这是「它值得单独当一篇」的依据
+    const maxSel = Math.max(...READ_BY_PASSAGE.filter((g) => g.key !== 'D').map((g) => g.scorePerYear));
+    ok(!!d && d.scorePerYear >= maxSel,
+      `第四篇 ${d && d.scorePerYear} 分/年 ≥ 单篇选择最高 ${maxSel} 分/年`);
+    ok(!!d && /简答/.test(d.famList.map((f) => f.name).join('')),
+      '第四篇的题型必须是简答（不是选择）');
+  }
+
+  // 篇章特征自洽（只看标字母的三篇：A 最易、C 最难，中档比例递增）
+  const lettered = READ_BY_PASSAGE.filter((g) => g.lettered);
+  ok(lettered.length === 3, `标字母的篇章 3 篇（实 ${lettered.length}）`);
+  const [A, B, C] = lettered;
   ok(A.midPct <= B.midPct && B.midPct <= C.midPct,
     `三篇中档比例递增 A ${A.midPct}% ≤ B ${B.midPct}% ≤ C ${C.midPct}%`);
 

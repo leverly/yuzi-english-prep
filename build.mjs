@@ -1733,26 +1733,65 @@ ${section('解题与备考', '解题动作：先定句型，再套词，最后�
 /* ---------- ③ 阅读 ---------- */
 function buildSpecialRead() {
   // 三篇的备考卡：颜色与结论都由 READ_BY_PASSAGE 派生
+  // 四篇的读法由「体裁」决定，不是由字母决定。
+  // 体裁判定依据四套卷原文（逐份读过开头与结构）：
+  //   A 海报/表格/信息栏（posters / Breakfast around the world / camp 介绍 / 活动匹配）
+  //   B 记叙文（Nancy & Mary、Sarah 的邀请函、Emma 家、Apple Day）
+  //   C 说明文/议论文（打哈欠传染、跑步感受、健康体重、秘密）
+  //   第四篇 说明文，但要求「写出来」而不是「选出来」
   const PASSAGE_META = {
-    A: { color: 'ok', line: 'var(--ok)', goal: '必须全对', how: '扫读定位——带着题干回原文找', read: 'A 篇几乎全是基础题，不需要通读。逐个题干定位即可。' },
-    B: { color: 'mid', line: 'var(--accent)', goal: '错 1 题以内', how: '顺序读——记叙文靠情节推进', read: 'B 篇一半以上是中档，先理清人物与事件顺序，再做题。' },
-    C: { color: 'hard', line: 'var(--rose)', goal: '允许错 1 题', how: '先通读再做题——说明文不给结构就做不了题', read: 'C 篇全部中档，必须通读抓结构；跳读会全线失分。' },
+    A: {
+      color: 'ok', line: 'var(--ok)', goal: '必须全对',
+      genre: '海报 / 表格 / 信息栏',
+      how: '扫读定位——带着题干回原文找',
+      read: 'A 篇几乎全是基础题，不需要通读。逐个题干定位即可。',
+      why: '信息是分块列出来的，没有句子之间的逻辑要跟，所以「找」比「读」快。',
+    },
+    B: {
+      color: 'mid', line: 'var(--accent)', goal: '错 1 题以内',
+      genre: '记叙文（故事）',
+      how: '顺序读——记叙文靠情节推进',
+      read: 'B 篇一半以上是中档，先理清人物与事件顺序，再做题。',
+      why: '题目常问「为什么这么做」，答案藏在情节先后里，跳读会丢掉因果。',
+    },
+    C: {
+      color: 'hard', line: 'var(--rose)', goal: '允许错 1 题',
+      genre: '说明文 / 议论文',
+      how: '先通读再做题——说明文不给结构就做不了题',
+      read: 'C 篇全部中档，必须通读抓结构；跳读会全线失分。',
+      why: '主旨、推断、词义三类题合计占 69%，都要靠段落之间的关系，单句定位找不到。',
+    },
+    D: {
+      color: 'gold', line: 'var(--gold)', goal: '前三题必须对',
+      genre: '说明文 · 但要求写出答案',
+      how: '先通读，再用原文句子改写——不能照抄',
+      read: '第四篇同样是说明文，但作答方式从「选」变成「写」：前 3 题检索、末题概括或开放。',
+      extra: '卡片上的 8 分是必做；选做还有一篇同类简答（7.5 分/年），两篇合起来才是页面顶部的 15.5 分。',
+      why: '读得懂不等于写得对——人称、时态、抄多抄少，三处任一错都算错。',
+    },
   };
   const passageCards = READ_BY_PASSAGE.map((g) => {
     const m = PASSAGE_META[g.key];
     const tags = g.famList.map((f) => `<span class="tag cat" style="margin-right:4px">${esc(f.name)} ${f.pct}%</span>`).join('');
+    // 第四篇卷面不标字母，必须写出来，否则学生考场上会去找「D 篇」
+    const letterNote = g.lettered ? '' :
+      `<div style="font-size:11.8px;color:var(--gold);margin-bottom:7px">卷面没有「D」这个字母——它是第六大题，独立成篇</div>`;
     return `<div class="card" style="border-left:3px solid ${m.line}">
-    <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:8px">
+    <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:4px">
       <h3 style="margin:0;font-size:17px">${esc(g.title)}</h3>
-      <span style="font-size:12px;color:var(--text-3);margin-left:auto">每年 ${g.perPaper} 题</span>
+      <span style="font-size:12px;color:var(--text-3);margin-left:auto">每年 ${g.perPaper} 题 · ${fmt(g.scorePerYear)} 分</span>
     </div>
+    <div style="font-size:12.4px;color:${m.line};font-weight:650;margin-bottom:7px">${esc(m.genre)}</div>
+    ${letterNote}
     <div style="font-size:12.6px;color:var(--text-2);line-height:1.8;margin-bottom:9px">${tags}</div>
     <div style="font-size:12.8px;color:var(--text-2);line-height:1.75;padding:9px 11px;background:var(--surface-2);border-radius:8px">
-      <b style="color:var(--text)">中档及以上 ${g.midPct}%</b><br>${m.read}
+      <b style="color:var(--text)">中档及以上 ${g.midPct}%</b>${g.hardPct ? ` · 较难 ${g.hardPct}%` : ''}<br>${m.read}
     </div>
     <div style="margin-top:9px;font-size:12.7px;color:var(--text-2);line-height:1.65">
       <b style="color:${m.line}">${esc(m.goal)}</b> · ${esc(m.how)}
     </div>
+    <div style="margin-top:7px;font-size:12.3px;color:var(--text-3);line-height:1.6">${m.why}</div>
+    ${m.extra ? `<div style="margin-top:6px;font-size:11.9px;color:var(--gold);line-height:1.55">${m.extra}</div>` : ''}
   </div>`;
   }).join('');
 
@@ -1811,15 +1850,27 @@ ${section('题型分布', `阅读选择 ${selTotal} 题怎么分`, '四年合计
 
 
 
-${section('按篇章备考', `A / B / C 三篇难度递增`, '每篇考什么、怎么读，都由四套卷的实际分布决定', `
-<div class="grid g3" style="gap:14px">
+${section('按篇章备考', `四篇，四种读法`, '每篇考什么、怎么读，都由四套卷的实际分布与原文体裁决定', `
+<div class="grid g4" style="gap:12px">
 ${passageCards}
 </div>
+<style>
+/* 网格里的卡片不该互相顶开：全局 .card+.card{margin-top:14px} 是给竖排用的，
+   放进 g4 会让第 2–4 张卡比第 1 张低 14px，一行卡片参差不齐。 */
+#r-passage .card+.card{margin-top:0}
+</style>
 <div class="note info" style="margin-top:16px">
-  <b>三篇的读法完全不同，不能用同一套流程：</b>
+  <b>四篇的读法完全不同，不能用同一套流程：</b>
   A 篇<b>扫读定位</b>（带着题干回原文找），B 篇<b>顺序读</b>（记叙文靠情节推进），
-  C 篇<b>先通读再做题</b>（说明文不给结构就做不了题）。
+  C 篇<b>先通读再做题</b>（说明文不给结构就做不了题），
+  第四篇<b>先通读再改写</b>（能读懂不等于能写对）。
   <b>把顺序搞反，等于在 C 篇上浪费了 A 篇的时间。</b>
+</div>
+<div class="note warn" style="margin-top:10px">
+  <b>为什么是四篇，不是三篇？</b>卷面上只有 A / B / C 三个字母，那是「阅读选择」这一大题的三篇。
+  第六大题「阅读短文回答问题」是<b>另一篇独立的文章</b>，卷面不标字母，但它每年考
+  ${fmt(READ_BY_PASSAGE.find((g) => g.key === 'D').perPaper)} 题、必做 ${fmt(READ_BY_PASSAGE.find((g) => g.key === 'D').scorePerYear)} 分，
+  比任何单篇选择都高。备考时把它当成第四篇，考场上<b>不要去找「D 篇」</b>——它在第六大题里。
 </div>
 `, 'r-passage')}
 
