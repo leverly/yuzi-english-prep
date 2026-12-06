@@ -12,6 +12,7 @@ import {
   GRAMMAR_FAMS, SENT_ITEMS, SENT_GROUPS, GRAMMAR_DOUBLE,
   DIM_DEFS, DIM_STATS, SPEAK_PROXY, dimById,
 } from './work/papers/stats.mjs';
+import { GRAM100_ITEMS, GRAM100_STATS, GRAM100_BY_FAM } from './work/papers/grammar100.mjs';
 import { LEDGER, SEG_ORDER, CAT_ORDER, DIFF_ORDER } from './work/papers/ledger.mjs';
 
 const sum = (a) => a.reduce((x, y) => x + y, 0);
@@ -913,8 +914,12 @@ for (const f of ALL_HTML) {
 /* ---------- 13. 练习页可判分且题库完整 ---------- */
 {
   const drills = readFileSync('practice.html', 'utf8');
-  const m = /var BANK = (\{.*?\});\n  var Q = \{\};/s.exec(drills);
-  ok(!!m, 'practice.html 内嵌题库 JSON 可解析');
+  // 判分脚本现在两个题库同形：var BANK = {...}; 换行两空格 var LET = ...
+  // 按 prefix 区分两份，不靠出现顺序
+  const banks = [...drills.matchAll(/var BANK = (\{.*?\});\n  var LET = BANK\.letters;/gs)].map((x) => JSON.parse(x[1]));
+  ok(banks.length === 2, `practice.html 内嵌题库 ${banks.length} 份（应为 2）`);
+  const m = banks.find((b) => b.prefix === 'qz') ? [null, JSON.stringify(banks.find((b) => b.prefix === 'qz'))] : null;
+  ok(!!m, 'practice.html 内嵌真题题库 JSON 可解析');
 
   if (m) {
     const bank = JSON.parse(m[1]);
@@ -934,6 +939,56 @@ for (const f of ALL_HTML) {
     // 前端判分脚本必须真的挂上事件
     ok(drills.includes('function startRound(') && drills.includes('function pick('), '练习页脚本含判分与开局逻辑');
     ok(drills.includes("localStorage"), '练习页把结果存本地（学情页数据来源）');
+  }
+
+  // ---------- 13b. 练习题库（100 题语法复习卷） ----------
+  // 与真题题库分开验：4 选项、每题带解析、不写 yq-single-v1。
+  {
+    const b2 = banks.find((b) => b.prefix === 'g100');
+    ok(!!b2, 'practice.html 内嵌第二题库（g100）可解析');
+    if (b2) {
+      ok(b2.questions.length === GRAM100_STATS.total,
+        `练习卷内嵌 ${b2.questions.length} 题 = 数据模块 ${GRAM100_STATS.total} 题`);
+      ok(b2.letters === 'ABCD', '练习卷选项字母为 ABCD');
+      ok(b2.round.length === GRAM100_STATS.total && new Set(b2.round).size === b2.round.length,
+        `整套 ${b2.round.length} 题且无重复`);
+      ok(b2.fams.length === GRAM100_STATS.famCount,
+        `练习卷 ${b2.fams.length} 类 = 数据模块 ${GRAM100_STATS.famCount} 类`);
+      const coverCount = new Set(b2.fams.flatMap((f) => f.ids)).size;
+      ok(coverCount === b2.questions.length, `全部 ${b2.questions.length} 题都被分类覆盖（${coverCount}）`);
+      // 每题结构：4 选项 / key 合法 / 3 条错因（正确项 null）/ 有解析
+      const bad = b2.questions.filter((q) =>
+        q.opts.length !== 4 || !Number.isInteger(q.key) || q.key < 0 || q.key > 3 ||
+        q.err.length !== 4 || q.err[q.key] !== null ||
+        q.err.filter((e) => e === null).length !== 1 ||
+        !q.exp || q.exp.length < 8);
+      ok(bad.length === 0, `练习卷每题结构完整${bad.length ? `（${bad.length} 题：${bad.map((q) => q.id).join(',')}）` : ''}`);
+      // 答案分布不能塌在一个字母上：连续 100 题全选同一项说明 key 抄错了
+      const dist = 'ABCD'.split('').map((L, i) => b2.questions.filter((q) => q.key === i).length);
+      ok(Math.max(...dist) <= 45, `答案分布 ${dist.join('/')}（单字母 ≤45）`);
+      // 题面必须真的进页面（抽查首、中、末三题）
+      for (const i of [0, 50, 99]) {
+        const stemKey = b2.questions[i].stem.split(/[?？—]/)[0].slice(0, 12);
+        ok(drills.includes(JSON.stringify(b2.questions[i].stem).slice(1, 20).replace('\n', '')), `练习卷第 ${i + 1} 题题干已内嵌`);
+      }
+      // 存储隔离：100 题不能写进学情页读的那份键
+      ok(b2.storeKey === null, '练习卷不写 yq-single-v1（学情口径只算真题）');
+      ok(!/LS = 'yq-single-v1'/.test(drills), '判分脚本不再写死学情存储键');
+    }
+    ok(drills.includes('答案与解析为本站推导') || drills.includes('逐题推导'),
+      '练习卷页面标明「答案与解析为逐题推导」');
+    ok(drills.includes('只有答题卡') && drills.includes('没有答案区'),
+      '练习卷页面说明原卷无答案区');
+
+    // 入口不能只有一处：语法总览给出「去做」，练习页有可跳转的锚点
+    ok(drills.includes('id="gram100"'), '练习卷区块有 id="gram100" 锚点');
+    const gramOv = readFileSync('special-grammar.html', 'utf8');
+    ok(gramOv.includes('practice.html#gram100'), '语法总览链接到练习卷锚点');
+    ok(gramOv.includes(String(GRAM100_STATS.total)), '语法总览写明练习卷题数');
+    // 两个题库的 DOM id 必须不重名，否则第二个题库会覆盖第一个
+    const ids = [...drills.matchAll(/id="((?:qz|g100)-(?:card|dots|count|body|result))"/g)].map((x) => x[1]);
+    ok(new Set(ids).size === ids.length, `两个题库 DOM id 无重名（${ids.length} 个）`);
+    ok(ids.includes('qz-body') && ids.includes('g100-body'), '两个题库的挂载点都在');
   }
 }
 

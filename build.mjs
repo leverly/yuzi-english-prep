@@ -21,6 +21,9 @@ import {
   WRITE_ITEMS, WRITE_STATS, WRITE_Q_RANGE, READ_ITEMS, READ_STATS, READ_ANS_TYPES, READ_BY_PASSAGE,
   DIM_DEFS, DIM_STATS, SPEAK_PROXY, dimById,
 } from './work/papers/stats.mjs';
+import {
+  GRAM100_ITEMS, GRAM100_BY_FAM, GRAM100_STATS, GRAM100_FAM_NAME,
+} from './work/papers/grammar100.mjs';
 import { LEDGER, CAT_NOTE, FAM_DEFS } from './work/papers/ledger.mjs';
 
 const SITE = {
@@ -583,6 +586,8 @@ footer b{color:var(--text-2)}
 .qz-fb .fb-h .mk{width:19px;height:19px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:12px;flex:none}
 .qz-fb.ok .fb-h .mk{background:var(--ok)}
 .qz-fb.no .fb-h .mk{background:var(--rose)}
+.qz-exp{margin-top:10px;padding:10px 12px;border-radius:8px;background:var(--surface-2);border:1px solid var(--border);font-size:13.2px;line-height:1.7;color:var(--text-2)}
+.qz-exp b{color:var(--text);font-weight:700;margin-right:6px}
 .qz-src{font-size:11.8px;color:var(--text-3);margin-top:9px;padding-top:8px;border-top:1px dashed var(--border-2)}
 
 .qz-res{padding:26px 28px}
@@ -608,6 +613,16 @@ footer b{color:var(--text-2)}
 .qz-wrong-item{padding:11px 0;border-top:1px solid var(--border);font-size:13.2px;line-height:1.65}
 .qz-wrong-item:first-child{border-top:none}
 .qz-wrong-item b{color:var(--rose)}
+
+.qz-fam-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:4px}
+.qz-fam-pick{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:11px 14px;border:1px solid var(--border-2);border-radius:10px;background:var(--surface);
+  font-family:inherit;font-size:13.2px;color:var(--text);cursor:pointer;transition:.15s var(--ease);text-align:left;
+}
+.qz-fam-pick:hover{border-color:var(--accent);background:var(--accent-soft)}
+.qz-fam-pick b{font-weight:650}
+.qz-fam-pick span{font-size:11.8px;color:var(--text-3);white-space:nowrap}
 
 /* 窄屏：题干用 pre-line 保换行，选项要能折行，底栏竖排 */
 @media (max-width:720px){
@@ -1510,6 +1525,11 @@ ${specialHead(
           <small>${PROP_LEVEL_NAME.stable} ${GRAMMAR_FAMS.filter((g) => g.level === 'stable').length} / 轮换 ${GRAMMAR_FAMS.filter((g) => g.level !== 'stable').length}</small>
           <span class="pl-go">进入 →</span>
         </a>
+        <a class="part-link" href="practice.html#gram100">
+          <span>语法复习卷 ${GRAM100_STATS.total} 题 · 每题带解析</span>
+          <small>按 ${GRAM100_STATS.famCount} 类练 · 4 选项</small>
+          <span class="pl-go">去做 →</span>
+        </a>
       </div>
     </div>
     <div class="part-card p-grammar">
@@ -2293,6 +2313,8 @@ function buildPractice() {
       year: q.year,
       no: q.no,
       deriv: !!q.ansSrc,
+      src: `${q.year} 第 ${q.no} 题${q.ansSrc ? ' · 答案为推导' : ''}`,
+      note: `来源：${q.year} 第 ${q.no} 题${q.ansSrc ? '（原卷无答案，答案为推导）' : '（官方答案）'}`,
     })),
     round: ROUND_QUESTIONS.map((q) => q.id),
     fams: SINGLE_BY_FAM.map((f) => ({
@@ -2301,13 +2323,19 @@ function buildPractice() {
       ids: f.items.map((q) => q.id),
       avg: f.avgPerYear,
     })),
+    letters: 'ABC',
+    storeKey: 'yq-single-v1',
+    sourceLabel: '四套真题',
+    emptyHint: '选一个，立即判分',
+    prefix: 'qz',
+    autoStart: true,
   };
 
   const body = `
 <section class="hero" style="padding-bottom:8px">
   <div class="hero-stack">
     <div>
-      <div class="hero-badge"><span class="dot-live"></span>单选 ${SINGLE_STATS.famCount} 族 · ${SINGLE_STATS.total} 题真题</div>
+      <div class="hero-badge"><span class="dot-live"></span>真题 ${SINGLE_STATS.total} 题 · 语法复习卷 ${GRAM100_STATS.total} 题</div>
       <h1 style="font-size:clamp(25px,3vw,34px)">练一轮，看弱在哪个族</h1>
       <p class="lede">
         ${SINGLE_STATS.roundSize} 题覆盖全部 ${SINGLE_STATS.famCount} 个语法族，全部选自四套真题。
@@ -2321,6 +2349,7 @@ function buildPractice() {
   <b>本页只能练单选。</b>阅读 ${SEG_SCORE['阅读选择'].avg ? '' : ''}51 题、完形 40 题、听填 16 题在台账里只有题号与考点，
   没有选项和干扰项，判不出「错在哪」——把它们做成练习就是假装能判分。
   音标与汉译英已做成自评，在<a href="special.html" style="color:var(--accent-soft-text,var(--accent));font-weight:650">专项复习</a>。
+  页尾另附<b>语法复习卷 ${GRAM100_STATS.total} 题</b>（4 选项、每题带解析），按类练或整套连做。
 </div>
 
 ${section('开始', `${SINGLE_STATS.roundSize} 道单选`, `${SINGLE_STATS.famCount} 族各 1–2 题，做完自动归因`, `
@@ -2357,34 +2386,101 @@ ${SINGLE_BY_FAM.map((f) => `<tr>
   本轮 ${SINGLE_STATS.roundSize} 题里只有 ${derivedInRound} 题属于后者。
 </div>
 `)}
+
+${section('练习卷', `语法复习 ${GRAM100_STATS.total} 题`, `${GRAM100_STATS.famCount} 类语法点，按类练或整套连做`, `
+<div class="note" style="margin-bottom:14px">
+  <b>这是练习卷，不是真题。</b>来自《初一英语·期末语法复习单选 100 题》，
+  覆盖全册重点、${GRAM100_STATS.famCount} 类语法点，比真题诊断更全更细。
+  原卷<b>只有答题卡、没有答案区</b>，所以下面的答案与解析是本站逐题推导的——发现疑问请以课本规则核对。
+</div>
+<div class="card qz" id="g100-card">
+  <div class="qz-progress">
+    <div class="qz-dots" id="g100-dots"></div>
+    <span class="qz-count" id="g100-count"></span>
+  </div>
+  <div id="g100-body"></div>
+</div>
+<div id="g100-result"></div>
+`, 'gram100')}
 `;
   return page('practice.html', `备考诊断 · ${SITE.short}`,
-    `单选 ${SINGLE_STATS.famCount} 族 ${SINGLE_STATS.total} 题真题，一轮 ${SINGLE_STATS.roundSize} 题覆盖全部族，做错按干扰项归因。`,
-    body + drillScript(bank));
+    `单选 ${SINGLE_STATS.famCount} 族 ${SINGLE_STATS.total} 题真题，一轮 ${SINGLE_STATS.roundSize} 题覆盖全部族，做错按干扰项归因；另附 ${GRAM100_STATS.total} 题语法复习卷。`,
+    body + drillScript(bank) + drillScript(practice100Bank()));
+}
+
+/* 练习卷题库：100 题语法复习单选（4 选项）。
+   与真题诊断的差别，全部体现在这个对象里：
+     · letters 'ABCD'：四选项
+     · storeKey null：不写 yq-single-v1 —— 这 12 类不是真题的 10 个族，
+       混进同一份 localStorage 会让学情页把两种口径的族累加在一起
+     · autoStart false：进来先挑范围（按类 / 整套），不直接压 100 题 */
+function practice100Bank() {
+  return {
+    questions: GRAM100_ITEMS.map((q) => ({
+      id: `g${q.no}`,
+      fam: q.fam,
+      famName: GRAM100_FAM_NAME[q.fam],
+      topic: q.point,
+      stem: q.stem,
+      opts: q.opts,
+      key: q.key,
+      err: q.err,
+      exp: q.exp,
+      no: q.no,
+      src: `练习卷第 ${q.no} 题`,
+      note: `来源：语法复习 100 题 第 ${q.no} 题（答案与解析为本站推导）`,
+    })),
+    round: GRAM100_ITEMS.map((q) => `g${q.no}`),
+    fams: GRAM100_BY_FAM.map((f) => ({
+      id: f.fam,
+      name: f.name,
+      ids: f.items.map((q) => `g${q.no}`),
+    })),
+    letters: 'ABCD',
+    storeKey: null,
+    sourceLabel: '语法复习卷',
+    emptyHint: '选一个，立即判分并给出解析',
+    prefix: 'g100',
+    autoStart: false,
+    // 100 题是「按类练」的练习卷，不是诊断：全对时不该说「换一组题再验一次」
+    famUnit: '类',
+    allOkText: '这一轮全对。整套连做过一遍，' + GRAM100_STATS.famCount + ' 类都稳了，再回上面的真题诊断验一次。',
+  };
 }
 
 /* 练习页脚本：纯前端判分。
+   同一页挂两个题库（40 题真题诊断 + 100 题语法复习卷），
+   差异全部从 bank 读，脚本里不写死字母表、族数、存储键。
    设计取舍：
      · 不做倒计时、不做连续答对特效 —— 诊断要的是「暴露弱项」，不是刷分数。
      · 答错不只给正确答案，一定给「你选了 X，说明你把什么当成了什么」。
      · 一轮做完出族级结果，弱族（正确率 < 100%）直接给「练这一族」入口。
-     · 只在 localStorage 存「每族历史正确率」，不存题面，不跨设备。 */
+     · 只在 localStorage 存「每族历史正确率」，不存题面，不跨设备。
+       bank.storeKey 为 null 时完全不写存储——练习卷的族分类与真题族不是同一套口径，
+       写进 yq-single-v1 会让学情页把两种题的族混着累加。 */
 function drillScript(bank) {
   return `
 <script>
 (function(){
   var BANK = ${JSON.stringify(bank)};
+  var LET = BANK.letters;
+  // 同一页可以挂两个题库：所有 DOM id 带前缀，互不串
+  var PFX = BANK.prefix || 'qz';
   var Q = {};
   BANK.questions.forEach(function(q){ Q[q.id] = q; });
 
-  var root = document.getElementById('qz-body');
-  var dots = document.getElementById('qz-dots');
-  var countEl = document.getElementById('qz-count');
-  var resEl = document.getElementById('qz-result');
-  var cardEl = document.getElementById('qz-card');
+  var root = document.getElementById(PFX + '-body');
+  var dots = document.getElementById(PFX + '-dots');
+  var countEl = document.getElementById(PFX + '-count');
+  var resEl = document.getElementById(PFX + '-result');
+  var cardEl = document.getElementById(PFX + '-card');
   if (!root) return;
 
-  var LS = 'yq-single-v1';
+  var LS = BANK.storeKey;
+  // 结果页措辞：真题页叫「族」，练习卷叫「类」——两套分类不是一回事，不能都叫族
+  var UNIT = BANK.famUnit || '族';
+  // lastMode / lastFam 记住这次点的范围，「再练一轮」重开同一范围，
+  // 不能把「词汇辨析 3 题」练完又一下压整套 100 题。
   var state = { queue: [], idx: 0, answers: [], mode: 'round', famLabel: '' };
 
   /* ---------- 存储：只记族级正确率 ---------- */
@@ -2392,7 +2488,7 @@ function drillScript(bank) {
     try { return JSON.parse(localStorage.getItem(LS)) || { rounds: [], fam: {} }; }
     catch(e){ return { rounds: [], fam: {} }; }
   }
-  function save(o){ try { localStorage.setItem(LS, JSON.stringify(o)); } catch(e){} }
+  function save(o){ try { if (LS) localStorage.setItem(LS, JSON.stringify(o)); } catch(e){} }
 
   /* ---------- 渲染 ---------- */
   function esc(s){
@@ -2404,6 +2500,9 @@ function drillScript(bank) {
   function stemHTML(s){
     return esc(s).replace(/_{2,}/g, '<u></u>');
   }
+  // 题源：真题卷给出「年份 第 N 题」，练习卷给出「练习卷第 N 题」
+  function srcText(q){ return q.src || ''; }
+  function srcNote(q){ return q.note || ''; }
 
   function renderDots(){
     var n = state.queue.length;
@@ -2431,40 +2530,39 @@ function drillScript(bank) {
         else if (i === rec.picked) cls += ' wrong';
       } else if (rec && rec.picked === i) cls += ' picked';
       return '<button class="' + cls + '" data-i="' + i + '"' + (done ? ' disabled' : '') + '>' +
-        '<span class="qz-opt-k">' + 'ABC'[i] + '</span><span>' + esc(t) + '</span></button>';
+        '<span class="qz-opt-k">' + LET[i] + '</span><span>' + esc(t) + '</span></button>';
     }).join('');
 
     var meta = '<span class="tag cat">' + esc(q.famName) + '</span>' +
-      '<span class="tag ' + (q.diff === 'easy' ? 'easy' : q.diff === 'mid' ? 'mid' : 'hard') + '">' +
-        (q.diff === 'easy' ? '易' : q.diff === 'mid' ? '中' : '难') + '</span>' +
-      '<span style="font-size:12px;color:var(--text-3);margin-left:auto">' +
-        esc(q.year) + ' 第 ' + q.no + ' 题' + (q.deriv ? ' · 答案为推导' : '') + '</span>';
+      (q.diff ? '<span class="tag ' + (q.diff === 'easy' ? 'easy' : q.diff === 'mid' ? 'mid' : 'hard') + '">' +
+        (q.diff === 'easy' ? '易' : q.diff === 'mid' ? '中' : '难') + '</span>' : '') +
+      '<span style="font-size:12px;color:var(--text-3);margin-left:auto">' + esc(srcText(q)) + '</span>';
+
+    var expHTML = q.exp ? '<div class="qz-exp"><b>解析</b>' + esc(q.exp) + '</div>' : '';
 
     var fb = '';
     if (done) {
       if (rec.ok) {
         fb = '<div class="qz-fb ok"><div class="fb-h"><span class="mk">✓</span>对</div>' +
-          '正确答案 <b>' + 'ABC'[q.key] + '. ' + esc(q.opts[q.key]) + '</b>' +
-          '<div class="qz-src">考点：' + esc(q.topic) + '　来源：' + esc(q.year) + ' 第 ' + q.no + ' 题' +
-          (q.deriv ? '（原卷无答案，答案为推导）' : '（官方答案）') + '</div></div>';
+          '正确答案 <b>' + LET[q.key] + '. ' + esc(q.opts[q.key]) + '</b>' + expHTML +
+          '<div class="qz-src">考点：' + esc(q.topic) + '　' + esc(srcNote(q)) + '</div></div>';
       } else {
         // 关键：错因来自「你选的那一项」，不是笼统的「这题考什么」
         var why = q.err[rec.picked];
         fb = '<div class="qz-fb no"><div class="fb-h"><span class="mk">✗</span>错在动作，不在这题</div>' +
-          '<div style="margin-bottom:6px">你选了 <b>' + 'ABC'[rec.picked] + '. ' + esc(q.opts[rec.picked]) + '</b></div>' +
+          '<div style="margin-bottom:6px">你选了 <b>' + LET[rec.picked] + '. ' + esc(q.opts[rec.picked]) + '</b></div>' +
           (why ? '<div style="margin-bottom:6px">→ <b>' + esc(why) + '</b></div>' : '') +
-          '<div>正确答案是 <b style="color:var(--ok)">' + 'ABC'[q.key] + '. ' + esc(q.opts[q.key]) + '</b></div>' +
-          '<div class="qz-src">考点：' + esc(q.topic) + '　来源：' + esc(q.year) + ' 第 ' + q.no + ' 题' +
-          (q.deriv ? '（原卷无答案，答案为推导）' : '（官方答案）') + '</div></div>';
+          '<div>正确答案是 <b style="color:var(--ok)">' + LET[q.key] + '. ' + esc(q.opts[q.key]) + '</b></div>' + expHTML +
+          '<div class="qz-src">考点：' + esc(q.topic) + '　' + esc(srcNote(q)) + '</div></div>';
       }
     }
 
     var last = state.idx === state.queue.length - 1;
     var bar = '<div class="qz-bar">' +
-      '<span class="qz-note">' + (done ? '错了就往下走，一轮结束看整体' : '选一个，立即判分') + '</span>' +
-      '<span class="qz-bar-r">' +
-        (done && !last ? '<button class="btn primary" id="qz-next">下一题 →</button>' : '') +
-        (done && last ? '<button class="btn primary" id="qz-finish">看结果</button>' : '') +
+      '<span class="qz-note">' + (done ? '错了就往下走，一轮结束看整体' : BANK.emptyHint) + '</span>' +
+          '<span class="qz-bar-r">' +
+        (done && !last ? '<button class="btn primary" id="' + PFX + '-next">下一题 →</button>' : '') +
+        (done && last ? '<button class="btn primary" id="' + PFX + '-finish">看结果</button>' : '') +
       '</span></div>';
 
     root.innerHTML = '<div class="qz-meta">' + meta + '</div>' +
@@ -2474,9 +2572,9 @@ function drillScript(bank) {
     root.querySelectorAll('.qz-opt').forEach(function(b){
       b.onclick = function(){ pick(+b.dataset.i); };
     });
-    var nx = document.getElementById('qz-next');
+    var nx = document.getElementById(PFX + '-next');
     if (nx) nx.onclick = function(){ state.idx++; renderQ(); };
-    var fin = document.getElementById('qz-finish');
+    var fin = document.getElementById(PFX + '-finish');
     if (fin) fin.onclick = renderResult;
   }
 
@@ -2522,8 +2620,8 @@ function drillScript(bank) {
       var all = meta ? meta.ids.length : f.total;
       // 全对时不给练入口：诊断的目的是找到弱族，全对还催着练就是刷题。
       var tail = rate === 1
-        ? '<span class="qz-fam-none">' + (all > f.total ? '本族共 ' + all + ' 题，本轮已对' : '本族已练完') + '</span>'
-        : '<a class="qz-fam-go" href="#" data-fam="' + f.id + '">练这一族（' + all + ' 题）→</a>';
+        ? '<span class="qz-fam-none">' + (all > f.total ? '本' + UNIT + '共 ' + all + ' 题，本轮已对' : '本' + UNIT + '已练完') + '</span>'
+        : '<a class="qz-fam-go" href="#" data-fam="' + f.id + '">练这一' + UNIT + '（' + all + ' 题）→</a>';
       return '<div class="qz-fam">' +
         '<span class="qz-fam-n">' + esc(f.name) + '</span>' +
         '<span class="qz-fam-bar"><i class="' + cls + '" style="width:' + Math.round(rate * 100) + '%"></i></span>' +
@@ -2535,45 +2633,50 @@ function drillScript(bank) {
       if (!a || a.ok) return '';
       var q = Q[state.queue[i]];
       var why = q.err[a.picked];
-      return '<div class="qz-wrong-item"><b>' + esc(q.famName) + '</b> · ' + esc(q.year) + ' 第 ' + q.no + ' 题：' +
-        '选了 <b>' + 'ABC'[a.picked] + '</b>，' + esc(why || '（无错因标注）') + '</div>';
+      return '<div class="qz-wrong-item"><b>' + esc(q.famName) + '</b> · ' + esc(q.src) + '：' +
+        '选了 <b>' + LET[a.picked] + '</b>，' + esc(why || '（无错因标注）') + '</div>';
     }).join('');
 
     var head = totalN === 0
       ? '<div class="qz-res-top"><span class="qz-res-n">—</span></div><div class="qz-res-sub">还没做题。</div>'
       : '<div class="qz-res-top">' +
           '<span class="qz-res-n">' + okN + '<small>/' + totalN + '</small></span>' +
-          '<span class="qz-res-l">' + (okN === totalN ? '全对' : weak.length + ' 个族有错') + '</span>' +
+          '<span class="qz-res-l">' + (okN === totalN ? '全对' : weak.length + ' 个' + UNIT + '有错') + '</span>' +
         '</div>' +
         '<div class="qz-res-sub">' +
           (okN === totalN
-            ? '这一轮全对。换成下一组题再验一次——同一族换一年还能全对，才算掌握。'
-            : '按族正确率从低到高排。<b>只练有错的族</b>，全对的族不用重做。') +
+            ? BANK.allOkText || '这一轮全对。换成下一组题再验一次——同一族换一年还能全对，才算掌握。'
+            : '按' + UNIT + '正确率从低到高排。<b>只练有错的' + UNIT + '</b>，全对的' + UNIT + '不用重做。') +
         '</div>';
 
     resEl.innerHTML = '<div class="card qz-res">' + head +
       (totalN ? '<div style="margin-bottom:6px">' + famHTML + '</div>' : '') +
       (wrongHTML ? '<div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border)">' +
         '<div style="font-size:13px;font-weight:700;margin-bottom:4px">这一轮的错题</div>' + wrongHTML + '</div>' : '') +
-      '<div class="qz-bar"><span class="qz-note">结果只存在这台设备的浏览器里，不上传。</span>' +
-      '<span class="qz-bar-r"><button class="btn" id="qz-again">再练一轮</button></span></div>' +
+      '<div class="qz-bar"><span class="qz-note">' + (LS ? '结果只存在这台设备的浏览器里，不上传。' : '本页不记练习记录。') + '</span>' +
+      '<span class="qz-bar-r"><button class="btn" id="' + PFX + '-again">再练一轮</button></span></div>' +
       '</div>';
 
-    // 存一轮：族级累计，供学情页用
-    var store = load();
-    store.rounds.push({ at: Date.now(), n: totalN, ok: okN, mode: state.mode });
-    fams.forEach(function(f){
-      if (!store.fam[f.id]) store.fam[f.id] = { total: 0, ok: 0 };
-      store.fam[f.id].total += f.total;
-      store.fam[f.id].ok += f.ok;
-    });
-    save(store);
+    // 存一轮：族级累计，供学情页用。storeKey 为 null 的题库不落盘（见函数头注释）
+    if (LS) {
+      var store = load();
+      store.rounds.push({ at: Date.now(), n: totalN, ok: okN, mode: state.mode });
+      fams.forEach(function(f){
+        if (!store.fam[f.id]) store.fam[f.id] = { total: 0, ok: 0 };
+        store.fam[f.id].total += f.total;
+        store.fam[f.id].ok += f.ok;
+      });
+      save(store);
+    }
 
     resEl.querySelectorAll('[data-fam]').forEach(function(a){
       a.onclick = function(e){ e.preventDefault(); startFam(a.dataset.fam); };
     });
-    var again = document.getElementById('qz-again');
-    if (again) again.onclick = function(){ startRound(true); };
+    var again = document.getElementById(PFX + '-again');
+    if (again) again.onclick = function(){
+      if (state.mode === 'fam' && state.famId) startFam(state.famId);
+      else startRound(true);
+    };
     resEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
@@ -2591,13 +2694,36 @@ function drillScript(bank) {
   function startFam(famId){
     var f = BANK.fams.find(function(x){ return x.id === famId; });
     if (!f) return;
-    state = { queue: f.ids.slice(), idx: 0, answers: [], mode: 'fam', famLabel: f.name };
+    state = { queue: f.ids.slice(), idx: 0, answers: [], mode: 'fam', famLabel: f.name, famId: f.id };
     resEl.innerHTML = '';
     renderQ();
     cardEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
-  startRound(false);
+  /* 题库首页：先让用户挑范围（分类练 / 整套），而不是一进来就压 100 题。
+     只有 autoStart === false 的题库走这里。 */
+  function renderIntro(){
+    dots.innerHTML = '';
+    countEl.textContent = '';
+    var fams = BANK.fams.map(function(f){
+      return '<button class="qz-fam-pick" data-fam="' + f.id + '">' +
+        '<b>' + esc(f.name) + '</b><span>' + f.ids.length + ' 题</span></button>';
+    }).join('');
+    root.innerHTML =
+      '<div style="font-size:13.4px;color:var(--text-2);line-height:1.75;margin-bottom:16px">' +
+        '按类练一小块，或整套连做。每题选完立即判分，给出<b>正确答案 + 解析</b>；选错的还会指出你那一项错在哪。' +
+      '</div>' +
+      '<div class="qz-fam-grid">' + fams + '</div>' +
+      '<div class="qz-bar"><span class="qz-note">共 ' + BANK.questions.length + ' 题 · ' + BANK.fams.length + ' 类</span>' +
+        '<span class="qz-bar-r"><button class="btn primary" id="' + PFX + '-all">整套 ' + BANK.questions.length + ' 题 →</button></span></div>';
+    root.querySelectorAll('.qz-fam-pick').forEach(function(b){
+      b.onclick = function(){ startFam(b.dataset.fam); };
+    });
+    document.getElementById(PFX + '-all').onclick = function(){ startRound(true); };
+  }
+
+  if (BANK.autoStart === false) renderIntro();
+  else startRound(false);
 })();
 <\/script>`;
 }
