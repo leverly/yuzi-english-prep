@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 // 校验：页面上的关键数字必须能从台账重算出来。
 // 与数学站同一条纪律——「不许写算不出来的断言」。
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import {
   PAPER_STATS, YEARS, N_PAPERS, SEG_SCORE, CAT_SCORE, DIFF_SCORE, MODE_SCORE,
   FAM_MAP, FREQ_SUMMARY,
   PROP_STABILITY, PROP_SUMMARY, GRAMMAR_YEARLY,
   SPELL_ITEMS, SPELL_FEATURES, SPELL_STATS, SPELL_SEGMENTS, SPELL_TOTAL,
+  SINGLE_STATS,
   WRITE_ITEMS, WRITE_STATS, WRITE_Q_COUNTS, WRITE_Q_RANGE, READ_STATS, READ_ANS_TYPES, READ_ITEMS, READ_BY_PASSAGE,
   GRAMMAR_FAMS, SENT_ITEMS, SENT_GROUPS, GRAMMAR_DOUBLE,
   DIM_DEFS, DIM_STATS, SPEAK_PROXY, dimById,
@@ -29,8 +30,26 @@ const SPECIAL_PAGES = [
   'special-read.html',
   'special-write.html',
 ];
-// 全站所有 HTML（导航、占位符、裸 Markdown 这类通用规则要查全部）
-const ALL_HTML = [...ALL_PAGES, ...SPECIAL_PAGES.filter((p) => !ALL_PAGES.includes(p))];
+// 全站所有 HTML（导航、占位符、裸 Markdown、漏出的模板串这类通用规则要查全部）
+// ⚠ 新增页面时必须加到这里：2026-12-06 发现 plan/practice/history 三个后加的页面
+//   一直没被「无裸 Markdown」和「无漏出模板串」两条断言覆盖，练习页真的漏了
+//   ${SINGLE_STATS.roundSize} 却全绿通过。通用规则查不全等于没查。
+const ALL_HTML = [
+  ...ALL_PAGES,
+  ...SPECIAL_PAGES.filter((p) => !ALL_PAGES.includes(p)),
+  'plan.html', 'practice.html', 'history.html', 'slides.html',
+];
+{
+  // 反查：产物目录里每个 .html 都应该在 ALL_HTML 里，否则又是同一个坑
+  const onDisk = readdirSync('.')
+    .filter((f) => f.endsWith('.html'))
+    .sort();
+  const missing = onDisk.filter((f) => !ALL_HTML.includes(f));
+  if (missing.length) {
+    console.error(`\n✗ ALL_HTML 未覆盖磁盘上的页面：${missing.join(', ')}`);
+    process.exit(1);
+  }
+}
 
 let fail = 0;
 const ok = (cond, msg) => {
@@ -307,8 +326,11 @@ for (const f of ALL_HTML) {
 /* ---------- 10g. 导航标签必须全站一致 ---------- */
 {
   // 标签只在一处定义（NAV），六页都应由它生成。改名时若漏改任何一处，这里会拦下。
+  // slides.html 例外：它是独立演示稿（build-slides.mjs 生成），本来就没有站内导航，
+  // 由 10i 单独校验。除它以外每一页都必须带全七项。
+  const NAV_FREE = ['slides.html'];
   const NAV_LABELS = ['考情总览', '逐年拆解', '整体解读', '备考建议', '备考诊断', '学情数据', '考情精简版'];
-  for (const f of ALL_HTML) {
+  for (const f of ALL_HTML.filter((x) => !NAV_FREE.includes(x))) {
     const html = readFileSync(f, 'utf8');
     const missing = NAV_LABELS.filter((l) => !html.includes(`>${l}</a>`));
     ok(missing.length === 0, `${f} 导航含全部 ${NAV_LABELS.length} 项${missing.length ? `（缺：${missing.join('、')}）` : ''}`);
@@ -856,6 +878,44 @@ for (const f of ALL_HTML) {
   const html = readFileSync(f, 'utf8');
   const n = (html.match(/\*\*/g) || []).length;
   ok(n === 0, `${f} 无裸 Markdown 星号（发现 ${n} 处）`);
+}
+
+/* ---------- 12. 模板串不得漏成可见文本 ---------- */
+// section()/page() 的 title/desc 参数走的是普通字符串，不解析 ${} 插值。
+// 手滑写成单引号，页面上就会原样显示「为什么是这 ${SINGLE_STATS.roundSize} 题」。
+// 这类 bug 构建成功、无报错、也过得了前面的断言，只有在浏览器里才看得见——
+// 所以在这里直接搜产物里的 ${。
+for (const f of ALL_HTML) {
+  const html = readFileSync(f, 'utf8');
+  const leaks = (html.match(/\$\{[A-Za-z_][A-Za-z0-9_.]*\}/g) || []);
+  ok(leaks.length === 0, `${f} 无漏出的模板串${leaks.length ? `（${leaks.slice(0, 3).join(', ')}）` : ''}`);
+}
+
+/* ---------- 13. 练习页可判分且题库完整 ---------- */
+{
+  const drills = readFileSync('practice.html', 'utf8');
+  const m = /var BANK = (\{.*?\});\n  var Q = \{\};/s.exec(drills);
+  ok(!!m, 'practice.html 内嵌题库 JSON 可解析');
+
+  if (m) {
+    const bank = JSON.parse(m[1]);
+    ok(bank.questions.length === SINGLE_STATS.total,
+      `内嵌题库 ${bank.questions.length} 题 = 台账单选 ${SINGLE_STATS.total} 题`);
+    ok(bank.round.length === SINGLE_STATS.roundSize,
+      `内嵌一轮 ${bank.round.length} 题 = 派生值 ${SINGLE_STATS.roundSize} 题`);
+    ok(new Set(bank.round).size === bank.round.length, '一轮题目无重复');
+    ok(new Set(bank.round.map((id) => bank.questions.find((q) => q.id === id).fam)).size === SINGLE_STATS.famCount,
+      `一轮覆盖全部 ${SINGLE_STATS.famCount} 族`);
+
+    // 每題必须带三选项、正确项、两条错因 —— 少一样就判不出「错在哪」
+    const bad = bank.questions.filter((q) =>
+      q.opts.length !== 3 || !Number.isInteger(q.key) || q.err.length !== 3 || q.err[q.key] !== null);
+    ok(bad.length === 0, `每题结构完整${bad.length ? `（${bad.length} 题不合格：${bad.map((q) => q.id).join(',')}）` : ''}`);
+
+    // 前端判分脚本必须真的挂上事件
+    ok(drills.includes('function startRound(') && drills.includes('function pick('), '练习页脚本含判分与开局逻辑');
+    ok(drills.includes("localStorage"), '练习页把结果存本地（学情页数据来源）');
+  }
 }
 
 console.log(`\n${fail === 0 ? '✓ 全部通过' : `✗ ${fail} 项未通过`}`);

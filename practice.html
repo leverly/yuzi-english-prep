@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>备考诊断 · 西城初一英语</title>
-<meta name="description" content="备考诊断（建设中）">
+<meta name="description" content="单选 10 族 40 题真题，一轮 17 题覆盖全部族，做错按干扰项归因。">
 <style>
 :root{
   --r:16px; --r-sm:10px; --r-lg:22px; --r-pill:999px;
@@ -466,6 +466,90 @@ footer b{color:var(--text-2)}
   .phase-w{border-right:none;border-bottom:1px solid var(--border)}
   .pri{padding:16px 18px}
 }
+
+/* ============================ 练习页 ============================ */
+.qz-progress{display:flex;align-items:center;gap:9px;margin-bottom:16px}
+.qz-dots{display:flex;gap:4px;flex:1;min-width:0}
+.qz-dot{height:5px;flex:1;border-radius:3px;background:var(--bg-3);transition:.2s var(--ease)}
+.qz-dot.on{background:var(--accent)}
+.qz-dot.ok{background:var(--ok)}
+.qz-dot.no{background:var(--rose)}
+.qz-count{font-size:12.5px;color:var(--text-3);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+.qz{padding:26px 28px}
+.qz-meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:15px}
+.qz-stem{font-size:17px;line-height:1.85;color:var(--text);font-weight:520;margin-bottom:20px;white-space:pre-line}
+.qz-stem u{text-decoration:none;border-bottom:2px solid var(--accent);padding:0 22px}
+.qz-opts{display:flex;flex-direction:column;gap:9px}
+.qz-opt{
+  display:flex;align-items:flex-start;gap:11px;padding:13px 16px;border:1px solid var(--border-2);
+  border-radius:11px;cursor:pointer;transition:.15s var(--ease);background:var(--surface);
+  font-size:15px;line-height:1.6;text-align:left;width:100%;font-family:inherit;color:var(--text);
+}
+.qz-opt:hover{border-color:var(--accent);background:var(--accent-soft)}
+.qz-opt-k{
+  font-family:var(--mono);font-weight:700;color:var(--text-3);flex:none;
+  width:22px;height:22px;border-radius:6px;background:var(--bg-3);display:grid;place-items:center;font-size:12.5px;
+}
+.qz-opt.picked{border-color:var(--accent);background:var(--accent-soft)}
+.qz-opt.picked .qz-opt-k{background:var(--accent);color:#fff}
+.qz-opt.right{border-color:var(--ok);background:var(--ok-soft)}
+.qz-opt.right .qz-opt-k{background:var(--ok);color:#fff}
+.qz-opt.wrong{border-color:var(--rose);background:var(--rose-soft)}
+.qz-opt.wrong .qz-opt-k{background:var(--rose);color:#fff}
+.qz-opt[disabled]{cursor:default}
+.qz-opt[disabled]:hover{border-color:var(--border-2);background:var(--surface)}
+.qz-opt[disabled].right:hover{border-color:var(--ok);background:var(--ok-soft)}
+.qz-opt[disabled].wrong:hover{border-color:var(--rose);background:var(--rose-soft)}
+
+.qz-bar{display:flex;align-items:center;gap:10px;margin-top:20px;padding-top:16px;border-top:1px solid var(--border)}
+.qz-bar-r{margin-left:auto;display:flex;gap:8px;align-items:center}
+.qz-note{font-size:12.6px;color:var(--text-3);line-height:1.6}
+
+.qz-fb{margin-top:18px;padding:15px 18px;border-radius:var(--r-sm);font-size:13.8px;line-height:1.75}
+.qz-fb.ok{background:var(--ok-soft);border-left:3px solid var(--ok)}
+.qz-fb.no{background:var(--rose-soft);border-left:3px solid var(--rose)}
+.qz-fb b{font-weight:700}
+.qz-fb .fb-h{display:flex;align-items:center;gap:8px;font-weight:700;margin-bottom:7px;font-size:14.2px}
+.qz-fb .fb-h .mk{width:19px;height:19px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:12px;flex:none}
+.qz-fb.ok .fb-h .mk{background:var(--ok)}
+.qz-fb.no .fb-h .mk{background:var(--rose)}
+.qz-src{font-size:11.8px;color:var(--text-3);margin-top:9px;padding-top:8px;border-top:1px dashed var(--border-2)}
+
+.qz-res{padding:26px 28px}
+.qz-res-top{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.qz-res-n{font-size:40px;font-weight:800;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+.qz-res-n small{font-size:17px;font-weight:650;color:var(--text-3);margin-left:2px}
+.qz-res-l{font-size:13.4px;color:var(--text-2)}
+.qz-res-sub{font-size:13px;color:var(--text-3);margin-bottom:20px;line-height:1.7}
+
+.qz-fam{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--border)}
+.qz-fam:first-child{border-top:none}
+.qz-fam-n{font-size:13.8px;font-weight:650;flex:1;min-width:0}
+.qz-fam-s{font-size:12.6px;font-variant-numeric:tabular-nums;color:var(--text-2);font-weight:650;white-space:nowrap}
+.qz-fam-bar{width:74px;height:6px;border-radius:3px;background:var(--bg-3);overflow:hidden;flex:none}
+.qz-fam-bar i{display:block;height:100%;border-radius:3px}
+.qz-fam-bar i.ok{background:var(--ok)}
+.qz-fam-bar i.mid{background:var(--gold)}
+.qz-fam-bar i.no{background:var(--rose)}
+.qz-fam-go{font-size:12px;font-weight:650;color:var(--accent);text-decoration:none;white-space:nowrap}
+.qz-fam-go:hover{text-decoration:underline}
+.qz-fam-none{font-size:11.8px;color:var(--text-3);white-space:nowrap}
+
+.qz-wrong-item{padding:11px 0;border-top:1px solid var(--border);font-size:13.2px;line-height:1.65}
+.qz-wrong-item:first-child{border-top:none}
+.qz-wrong-item b{color:var(--rose)}
+
+/* 窄屏：题干用 pre-line 保换行，选项要能折行，底栏竖排 */
+@media (max-width:720px){
+  .qz{padding:20px 18px}
+  .qz-res{padding:20px 18px}
+  .qz-stem{font-size:15px}
+  .qz-opt{font-size:14.2px;padding:12px 14px}
+  .qz-bar{flex-direction:column;align-items:stretch;gap:10px}
+  .qz-bar-r{margin-left:0;justify-content:space-between}
+  .qz-fam-bar{width:52px}
+}
 </style>
 </head>
 <body>
@@ -480,30 +564,359 @@ footer b{color:var(--text-2)}
 </div></header>
 <main class="wrap">
 
-<section class="hero" style="padding-bottom:10px">
+<section class="hero" style="padding-bottom:8px">
   <div class="hero-stack">
     <div>
-      <div class="hero-badge"><span class="dot-live"></span>分步建设中</div>
-      <h1 style="font-size:clamp(26px,3.2vw,36px)">备考诊断</h1>
-      <p class="lede">练一轮，看弱在哪，再决定下一轮练什么。这是整条备考链的入口。</p>
+      <div class="hero-badge"><span class="dot-live"></span>单选 10 族 · 40 题真题</div>
+      <h1 style="font-size:clamp(25px,3vw,34px)">练一轮，看弱在哪个族</h1>
+      <p class="lede">
+        17 题覆盖全部 10 个语法族，全部选自四套真题。
+        每题做错会告诉你<b>错在哪个动作</b>——不是「错了」，是「三单漏了 s」还是「把 usually 当成进行时」。
+      </p>
     </div>
   </div>
 </section>
 
+<div class="note warn">
+  <b>本页只能练单选。</b>阅读 51 题、完形 40 题、听填 16 题在台账里只有题号与考点，
+  没有选项和干扰项，判不出「错在哪」——把它们做成练习就是假装能判分。
+  音标与汉译英已做成自评，在<a href="special.html" style="color:var(--accent-soft-text,var(--accent));font-weight:650">专项复习</a>。
+</div>
+
+
+<section class="section" id="drill">
+  <div class="section-head"><div class="section-head-left">
+    <span class="kicker">开始</span>
+    <h2>17 道单选</h2>
+    <span class="sub">10 族各 1–2 题，做完自动归因</span>
+  </div></div>
+  
+<div class="card qz" id="qz-card">
+  <div class="qz-progress">
+    <div class="qz-dots" id="qz-dots"></div>
+    <span class="qz-count" id="qz-count"></span>
+  </div>
+  <div id="qz-body"></div>
+</div>
+<div id="qz-result"></div>
+
+</section>
+
+
 <section class="section">
   <div class="section-head"><div class="section-head-left">
-    <span class="kicker">待建内容</span>
-    <h2>这一页要放什么</h2>
-    <span class="sub">按规划逐项填，填完一项勾一项</span>
+    <span class="kicker">这一轮怎么出题</span>
+    <h2>为什么是这 17 题</h2>
+    <span class="sub">取题规则写在代码里，不是手挑的</span>
   </div></div>
-  <ul class="clean">
-    <li><b>题库</b>：233 道真题结构化（选择型可自动判分）</li><li><b>输出题自评</b>：音标 / 听填 / 简答 / 作文不能机器判分，让学生自评「拼错 / 形式错 / 没思路」</li><li><b>本轮诊断</b>：按四部分（单词 12 / 语法 10 / 阅读 40 / 写作 10）报掌握度</li><li><b>去专项</b>：哪个部分弱，直接跳对应的专项页看方法</li>
-  </ul>
-  <div class="note warn" style="margin-top:18px">
-    <b>当前状态：占位。</b>导航已经指向这里，但内容还没做。
-    先立导航是为了让整体形态可见，不代表这些功能已完成。
-  </div>
+  
+<div class="tbl-wrap">
+<table>
+<thead><tr><th>语法族</th><th class="num">真题题数</th><th class="num">年均分</th><th class="num">本轮取</th><th>取自</th></tr></thead>
+<tbody>
+<tr>
+  <td><b>时态与动词形式</b></td>
+  <td class="num">8</td>
+  <td class="num">2</td>
+  <td class="num cell-hi">2</td>
+  <td style="white-space:normal;font-size:12.4px;color:var(--text-3)">2022-23 第 20 题、2023-24 第 17 题</td>
+</tr><tr>
+  <td><b>代词</b></td>
+  <td class="num">6</td>
+  <td class="num">1.5</td>
+  <td class="num cell-hi">2</td>
+  <td style="white-space:normal;font-size:12.4px;color:var(--text-3)">2022-23 第 13 题、2023-24 第 13 题</td>
+</tr><tr>
+  <td><b>主谓一致</b></td>
+  <td class="num">6</td>
+  <td class="num">1.5</td>
+  <td class="num cell-hi">2</td>
+  <td style="white-space:normal;font-size:12.4px;color:var(--text-3)">2022-23 第 15 题、2023-24 第 19 题</td>
+</tr><tr>
+  <td><b>疑问句</b></td>
+  <td class="num">6</td>
+  <td class="num">1.5</td>
+  <td class="num cell-hi">2</td>
+  <td style="white-space:normal;font-size:12.4px;color:var(--text-3)">2022-23 第 19 题、2023-24 第 16 题</td>
+</tr><tr>
+  <td><b>介词</b></td>
+  <td class="num">5</td>
+  <td class="num">1.3</td>
+  <td class="num cell-hi">2</td>
+  <td style="white-space:normal;font-size:12.4px;color:var(--text-3)">2022-23 第 16 题、2023-24 第 14 题</td>
+</tr><tr>
+  <td><b>there be 句型</b></td>
+  <td class="num">4</td>
+  <td class="num">1</td>
+  <td class="num cell-hi">2</td>
+  <td style="white-space:normal;font-size:12.4px;color:var(--text-3)">2022-23 第 14 题、2023-24 第 18 题</td>
+</tr><tr>
+  <td><b>连词与逻辑</b></td>
+  <td class="num">2</td>
+  <td class="num">0.5</td>
+  <td class="num cell-hi">2</td>
+  <td style="white-space:normal;font-size:12.4px;color:var(--text-3)">2022-23 第 18 题、2024-25 第 3 题</td>
+</tr><tr>
+  <td><b>情景交际</b></td>
+  <td class="num">1</td>
+  <td class="num">0.3</td>
+  <td class="num cell-hi">1</td>
+  <td style="white-space:normal;font-size:12.4px;color:var(--text-3)">2021-22 第 22 题</td>
+</tr><tr>
+  <td><b>否定句</b></td>
+  <td class="num">1</td>
+  <td class="num">0.3</td>
+  <td class="num cell-hi">1</td>
+  <td style="white-space:normal;font-size:12.4px;color:var(--text-3)">2022-23 第 22 题</td>
+</tr><tr>
+  <td><b>形容词副词辨析</b></td>
+  <td class="num">1</td>
+  <td class="num">0.3</td>
+  <td class="num cell-hi">1</td>
+  <td style="white-space:normal;font-size:12.4px;color:var(--text-3)">2024-25 第 4 题</td>
+</tr>
+</tbody>
+<tfoot><tr><td>合计</td><td class="num">40</td><td class="num">10.2</td><td class="num">17</td><td>—</td></tr></tfoot>
+</table>
+</div>
+<div class="note" style="margin-top:14px">
+  <b>两条取题规则。</b>
+  一、大族取 2 题、只有 1 题的小族全取——所以一轮能覆盖全部 10 族，而不是被时态族（8 题）占满。
+  二、同族优先取有官方答案的题：30 题有官方答案，10 题（2021-22 卷）原卷无答案、答案为推导。
+  本轮 17 题里只有 1 题属于后者。
+</div>
+
 </section>
+
+<script>
+(function(){
+  var BANK = {"questions":[{"id":"p2122-13","fam":"f-pron","famName":"代词","topic":"人称代词 he","stem":"My father is a manager. ______ works in a hotel.","opts":["She","He","It"],"key":1,"err":["没看主语是 father（男性），按「人」先想到 she",null,"把人当物，it 只能指物"],"year":"2021-22","no":13,"deriv":true},{"id":"p2122-14","fam":"f-pron","famName":"代词","topic":"物主代词 her","stem":"My grandma can't find ______ glasses, so she asks me for help.","opts":["his","its","her"],"key":2,"err":["物主代词与主语人称不一致：grandma 是女性却用 his","把人当成物，用了 its",null],"year":"2021-22","no":14,"deriv":true},{"id":"p2122-15","fam":"f-prep","famName":"介词","topic":"时刻前用 at","stem":"We usually start lessons ______ 8:00 am from Monday to Friday.","opts":["at","in","on"],"key":0,"err":[null,"把 at / in / on 的时间用法混了：in 接月份、年份、季节，不接具体时刻","on 只接具体日期和星期，不接时刻"],"year":"2021-22","no":15,"deriv":true},{"id":"p2122-16","fam":"f-pron","famName":"代词","topic":"指示代词 This","stem":"______ is Mrs. Brown. Come and say hello.","opts":["This","That","These"],"key":0,"err":[null,"近指远指没分清：当面介绍人用 This，不是 That","单复数没对上：后文是 is，主语不能用 These"],"year":"2021-22","no":16,"deriv":true},{"id":"p2122-17","fam":"f-therebe","famName":"there be 句型","topic":"there is a cup","stem":"There ______ a cup of hot water on the table. Please be careful!","opts":["be","is","are"],"key":1,"err":["忘了 be 要按后面主语变位",null,"没看主语 a cup 是单数（there be 就近原则）"],"year":"2021-22","no":17,"deriv":true},{"id":"p2122-18","fam":"f-agree","famName":"主谓一致","topic":"三单 goes","stem":"Mr. Lee usually ______ for a walk after dinner.","opts":["go","goes","is going"],"key":1,"err":["第三人称单数漏了 -s",null,"把 usually 表习惯的动作当成了现在进行"],"year":"2021-22","no":18,"deriv":true},{"id":"p2122-19","fam":"f-tense","famName":"时态与动词形式","topic":"现在进行 are sleeping","stem":"It's one o'clock at night now. Most people ______.","opts":["sleep","sleeps","are sleeping"],"key":2,"err":["没抓住 now 这个进行时信号","既漏了进行时，又给复数主语加了 -s",null],"year":"2021-22","no":19,"deriv":true},{"id":"p2122-20","fam":"f-whq","famName":"疑问句","topic":"疑问词 Where","stem":"—______ is the library?\n—It's on the left of the playground.","opts":["Where","When","What"],"key":0,"err":[null,"疑问词混淆：答语给的是地点，不是时间","疑问词混淆：没看答语是地点"],"year":"2021-22","no":20,"deriv":true},{"id":"p2122-21","fam":"f-tense","famName":"时态与动词形式","topic":"现在进行 is running","stem":"Look at the cat! It ______ a ball.","opts":["is running after","runs after","run after"],"key":0,"err":[null,"漏了进行时：Look! 提示动作正在发生","既漏进行时，又没给 it 加 -s"],"year":"2021-22","no":21,"deriv":true},{"id":"p2122-22","fam":"f-comm","famName":"情景交际","topic":"答谢用语（判断语义得体）","stem":"—Thank you for helping me print the document.\n—______.","opts":["See you next time","Sorry to hear that","You are welcome"],"key":2,"err":["答谢用语的答语记混，误用告别语","答谢用语的答语记混，误用听到坏消息时的应答",null],"year":"2021-22","no":22,"deriv":true},{"id":"p2223-13","fam":"f-pron","famName":"代词","topic":"宾格代词 her","stem":"My aunt is very kind and friendly, so we all like _______.","opts":["she","her","hers"],"key":1,"err":["宾格位置用了主格 she",null,"名词性物主代词 hers 不能再带宾语，而 like 后面正缺宾语"],"year":"2022-23","no":13,"deriv":false},{"id":"p2223-14","fam":"f-therebe","famName":"there be 句型","topic":"Is there any orange juice","stem":"—_______ there any orange juice in the fridge?\n—No, but there is some apple juice. Would you like some?","opts":["Is","Are","Have"],"key":0,"err":[null,"没看 orange juice 不可数，误用 are","把 there be 句型与 have 混了"],"year":"2022-23","no":14,"deriv":false},{"id":"p2223-15","fam":"f-agree","famName":"主谓一致","topic":"Elephants live 复数主语用原形","stem":"Elephants _______ in groups in Africa and Asia.","opts":["live","lives","is living"],"key":0,"err":[null,"三单规则用反了：Elephants 是复数","复数主语配了单数谓语 is living"],"year":"2022-23","no":15,"deriv":false},{"id":"p2223-16","fam":"f-prep","famName":"介词","topic":"星期前用 on","stem":"We have history _______ Thursday. It's one of my favorite subjects.","opts":["in","at","on"],"key":2,"err":["星期前误用 in","at 只接具体时刻，不接星期",null],"year":"2022-23","no":16,"deriv":false},{"id":"p2223-17","fam":"f-agree","famName":"主谓一致","topic":"三单 goes","stem":"Jack loves reading and he often _______ to the bookstore.","opts":["go","goes","is going"],"key":1,"err":["三单漏了 -s",null,"把 often 表习惯的动作当成了现在进行"],"year":"2022-23","no":17,"deriv":false},{"id":"p2223-18","fam":"f-conj","famName":"连词与逻辑","topic":"因果连词 so（判断前后句逻辑）","stem":"The carrot is good for eyes, _______ my mom often cooks it for me.","opts":["so","but","because"],"key":0,"err":[null,"前后句关系判反：这里是因果，不是转折","因果方向搞反：because 后面跟原因，而这里后面是结果"],"year":"2022-23","no":18,"deriv":false},{"id":"p2223-19","fam":"f-whq","famName":"疑问句","topic":"疑问词 What","stem":"—_______ do you do to celebrate your grandparent's birthday?\n—We usually make noodles and buy special presents.","opts":["What","Why","Where"],"key":0,"err":[null,"疑问词混淆：答语说的是「做什么」，不是「为什么」","疑问词混淆：答语是活动内容，不是地点"],"year":"2022-23","no":19,"deriv":false},{"id":"p2223-20","fam":"f-tense","famName":"时态与动词形式","topic":"现在进行 is singing","stem":"—Listen! Someone _______ in the classroom.\n—It's beautiful.","opts":["sing","is singing","are singing"],"key":1,"err":["漏了进行时：Listen! 提示正在发生",null,"Someone 作主语按单数，不能用 are"],"year":"2022-23","no":20,"deriv":false},{"id":"p2223-21","fam":"f-tense","famName":"时态与动词形式","topic":"现在进行 am drawing","stem":"—What are you doing, Mary?\n—I _______ a map of China. It is my geography homework.","opts":["draw","am drawing","draws"],"key":1,"err":["漏了进行时：问句 already 用了 are doing",null,"既漏进行时，又给 I 加了 -s"],"year":"2022-23","no":21,"deriv":false},{"id":"p2223-22","fam":"f-neg","famName":"否定句","topic":"三单否定 doesn't","stem":"My mother _______ work at weekends, so we have time to visit my grandparents.","opts":["isn't","don't","doesn't"],"key":2,"err":["把实义动词的否定与 be 的否定混了","第三人称单数的否定用了 don't",null],"year":"2022-23","no":22,"deriv":false},{"id":"p2324-13","fam":"f-pron","famName":"代词","topic":"代词 She","stem":"—Who's the girl over there?\n—________ is my new classmate, Betty.","opts":["He","She","It"],"key":1,"err":["没看 the girl 是女性",null,"指人用了 it"],"year":"2023-24","no":13,"deriv":false},{"id":"p2324-14","fam":"f-prep","famName":"介词","topic":"时刻前用 at","stem":"—Miss Lee, when do we have lunch?\n—Lunch is usually ________ 12:00, after the fourth class.","opts":["at","on","in"],"key":0,"err":[null,"时刻前误用 on","时刻前误用 in"],"year":"2023-24","no":14,"deriv":false},{"id":"p2324-15","fam":"f-prep","famName":"介词","topic":"be bad for 固定搭配","stem":"Don't eat too much chocolate. It is bad ________ your teeth.","opts":["to","with","for"],"key":2,"err":["固定搭配记错：be bad for，不是 be bad to","固定搭配记错：be bad for，不是 be bad with",null],"year":"2023-24","no":15,"deriv":false},{"id":"p2324-16","fam":"f-whq","famName":"疑问句","topic":"How many 修饰可数名词","stem":"—________ books do you read every month, Mike?\n—Two or three.","opts":["How much","How many","How old"],"key":1,"err":["可数不可数混了：books 可数，不用 How much",null,"疑问词搞错：How old 问年龄"],"year":"2023-24","no":16,"deriv":false},{"id":"p2324-17","fam":"f-tense","famName":"时态与动词形式","topic":"助动词后用原形 have","stem":"—Do you ________ fruit and vegetables every day, Tony?\n—Yes, because they can keep me healthy.","opts":["have","has","having"],"key":0,"err":[null,"助动词 do 后面仍用了三单形式","助动词后面用了 -ing"],"year":"2023-24","no":17,"deriv":false},{"id":"p2324-18","fam":"f-therebe","famName":"there be 句型","topic":"there are + 复数","stem":"My school is very beautiful. There ________ lots of flowers and trees around it.","opts":["have","is","are"],"key":2,"err":["把 there be 与 have 混了","没看 lots of flowers 是复数",null],"year":"2023-24","no":18,"deriv":false},{"id":"p2324-19","fam":"f-agree","famName":"主谓一致","topic":"People 后谓语用原形 buy","stem":"People in China usually ________ train tickets on the Internet.","opts":["buy","buys","are buying"],"key":0,"err":[null,"把 People 当成单数","把 usually 表习惯的动作当成了现在进行"],"year":"2023-24","no":19,"deriv":false},{"id":"p2324-20","fam":"f-agree","famName":"主谓一致","topic":"it 后三单 eats","stem":"The panda likes to eat bamboo, and it sometimes ________ other plants.","opts":["eat","eats","is eating"],"key":1,"err":["it 作主语漏了三单 -s",null,"把 sometimes 表习惯的动作当成了现在进行"],"year":"2023-24","no":20,"deriv":false},{"id":"p2324-21","fam":"f-tense","famName":"时态与动词形式","topic":"现在进行 am looking","stem":"—What are you doing, Tom?\n—I ________ for my cat. I can't find it anywhere.","opts":["look","looks","am looking"],"key":2,"err":["漏了进行时：问句 already 用了 are doing","既漏进行时，又给 I 加了 -s",null],"year":"2023-24","no":21,"deriv":false},{"id":"p2324-22","fam":"f-whq","famName":"疑问句","topic":"疑问词 Where","stem":"—Linda! ________ is your mom?\n—She is in the dining room.","opts":["What","Where","How"],"key":1,"err":["疑问词混淆：答语给的是地点，不是「什么」",null,"疑问词混淆：How 问方式或状况，答语是地点"],"year":"2023-24","no":22,"deriv":false},{"id":"p2425-1","fam":"f-pron","famName":"代词","topic":"代词 she（官方标注：代词辨析）","stem":"My sister is a doctor and ________ works in a hospital near her home.","opts":["he","she","they"],"key":1,"err":["没看主语是 sister（女性）",null,"单数主语用了复数代词"],"year":"2024-25","no":1,"deriv":false},{"id":"p2425-2","fam":"f-prep","famName":"介词","topic":"介词 in + 季节","stem":"People usually plant trees and flowers ________ spring.","opts":["in","on","to"],"key":0,"err":[null,"季节前误用 on","介词搭配错：不接 to"],"year":"2024-25","no":2,"deriv":false},{"id":"p2425-3","fam":"f-conj","famName":"连词与逻辑","topic":"并列连词 but（判断前后句逻辑）","stem":"Parents' love may be silent, ________ it is always there for us.","opts":["so","or","but"],"key":2,"err":["判成因果：前后是让步转折，不是因果","判成选择关系",null],"year":"2024-25","no":3,"deriv":false},{"id":"p2425-4","fam":"f-adjadv","famName":"形容词副词辨析","topic":"频率副词 never（判断语义）","stem":"I ________ eat too much sweet food because it's bad for my teeth.","opts":["always","never","often"],"key":1,"err":["语义反了：后半句说坏处，说明是从不吃",null,"语义不通：often 与 because 的坏处对不上"],"year":"2024-25","no":4,"deriv":false},{"id":"p2425-5","fam":"f-whq","famName":"疑问句","topic":"一般疑问句助动词 Does","stem":"—________ Tony play the piano every day?\n—Yes, he does.","opts":["Does","Do","Is"],"key":0,"err":[null,"第三人称单数的疑问句用了 Do","实义动词的疑问句用了 be 动词"],"year":"2024-25","no":5,"deriv":false},{"id":"p2425-6","fam":"f-therebe","famName":"there be 句型","topic":"there are + 复数","stem":"________ over 200 kinds of pigeons in the world.","opts":["There is","There are","There be"],"key":1,"err":["没看 kinds 是复数",null,"忘了 there be 里 be 要变位"],"year":"2024-25","no":6,"deriv":false},{"id":"p2425-7","fam":"f-whq","famName":"疑问句","topic":"特殊疑问词 Where","stem":"—________ are we going for our school trip next week, Emma?\n—We are going to the Great Wall.","opts":["Where","Why","How"],"key":0,"err":[null,"疑问词混淆：答语给的是地点，不是原因","疑问词混淆：How 问方式，答语是地点"],"year":"2024-25","no":7,"deriv":false},{"id":"p2425-8","fam":"f-agree","famName":"主谓一致","topic":"三单 listens","stem":"My grandpa loves Beijing Opera and he ________ it on the radio every evening.","opts":["listen to","listens to","listening to"],"key":1,"err":["第三人称单数漏了 -s",null,"谓语位置用了 -ing"],"year":"2024-25","no":8,"deriv":false},{"id":"p2425-9","fam":"f-tense","famName":"时态与动词形式","topic":"现在进行 are playing","stem":"—Where are the boys?\n—Look! They ________ basketball on the playground.","opts":["are playing","play","played"],"key":0,"err":[null,"漏了进行时：Look! 提示正在发生","时态错：next 无，这里说的是此刻，用了过去时"],"year":"2024-25","no":9,"deriv":false},{"id":"p2425-10","fam":"f-tense","famName":"时态与动词形式","topic":"一般将来 is going to","stem":"Tina ________ her uncle's farm next weekend.","opts":["visits","visited","is going to visit"],"key":2,"err":["漏了将来时：next weekend 是将来信号","时态错：next weekend 是将来，用了过去时",null],"year":"2024-25","no":10,"deriv":false}],"round":["p2223-20","p2324-17","p2223-13","p2324-13","p2223-15","p2324-19","p2223-19","p2324-16","p2223-16","p2324-14","p2223-14","p2324-18","p2223-18","p2425-3","p2122-22","p2223-22","p2425-4"],"fams":[{"id":"f-tense","name":"时态与动词形式","ids":["p2122-19","p2122-21","p2223-20","p2223-21","p2324-17","p2324-21","p2425-9","p2425-10"],"avg":2},{"id":"f-pron","name":"代词","ids":["p2122-13","p2122-14","p2122-16","p2223-13","p2324-13","p2425-1"],"avg":1.5},{"id":"f-agree","name":"主谓一致","ids":["p2122-18","p2223-15","p2223-17","p2324-19","p2324-20","p2425-8"],"avg":1.5},{"id":"f-whq","name":"疑问句","ids":["p2122-20","p2223-19","p2324-16","p2324-22","p2425-5","p2425-7"],"avg":1.5},{"id":"f-prep","name":"介词","ids":["p2122-15","p2223-16","p2324-14","p2324-15","p2425-2"],"avg":1.3},{"id":"f-therebe","name":"there be 句型","ids":["p2122-17","p2223-14","p2324-18","p2425-6"],"avg":1},{"id":"f-conj","name":"连词与逻辑","ids":["p2223-18","p2425-3"],"avg":0.5},{"id":"f-comm","name":"情景交际","ids":["p2122-22"],"avg":0.3},{"id":"f-neg","name":"否定句","ids":["p2223-22"],"avg":0.3},{"id":"f-adjadv","name":"形容词副词辨析","ids":["p2425-4"],"avg":0.3}]};
+  var Q = {};
+  BANK.questions.forEach(function(q){ Q[q.id] = q; });
+
+  var root = document.getElementById('qz-body');
+  var dots = document.getElementById('qz-dots');
+  var countEl = document.getElementById('qz-count');
+  var resEl = document.getElementById('qz-result');
+  var cardEl = document.getElementById('qz-card');
+  if (!root) return;
+
+  var LS = 'yq-single-v1';
+  var state = { queue: [], idx: 0, answers: [], mode: 'round', famLabel: '' };
+
+  /* ---------- 存储：只记族级正确率 ---------- */
+  function load() {
+    try { return JSON.parse(localStorage.getItem(LS)) || { rounds: [], fam: {} }; }
+    catch(e){ return { rounds: [], fam: {} }; }
+  }
+  function save(o){ try { localStorage.setItem(LS, JSON.stringify(o)); } catch(e){} }
+
+  /* ---------- 渲染 ---------- */
+  function esc(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  // 题干里的连续下划线 → 加宽的空位；换行保留
+  function stemHTML(s){
+    return esc(s).replace(/_{2,}/g, '<u></u>');
+  }
+
+  function renderDots(){
+    var n = state.queue.length;
+    var html = '';
+    for (var i = 0; i < n; i++) {
+      var a = state.answers[i];
+      var cls = 'qz-dot' + (a === undefined ? (i === state.idx ? ' on' : '') : (a.ok ? ' ok' : ' no'));
+      html += '<span class="' + cls + '"></span>';
+    }
+    dots.innerHTML = html;
+    countEl.textContent = '第 ' + Math.min(state.idx + 1, n) + ' / ' + n + ' 题';
+  }
+
+  function renderQ(){
+    var q = Q[state.queue[state.idx]];
+    if (!q) return renderResult();
+    renderDots();
+
+    var rec = state.answers[state.idx];
+    var done = !!rec;
+    var optsHTML = q.opts.map(function(t, i){
+      var cls = 'qz-opt';
+      if (done) {
+        if (i === q.key) cls += ' right';
+        else if (i === rec.picked) cls += ' wrong';
+      } else if (rec && rec.picked === i) cls += ' picked';
+      return '<button class="' + cls + '" data-i="' + i + '"' + (done ? ' disabled' : '') + '>' +
+        '<span class="qz-opt-k">' + 'ABC'[i] + '</span><span>' + esc(t) + '</span></button>';
+    }).join('');
+
+    var meta = '<span class="tag cat">' + esc(q.famName) + '</span>' +
+      '<span class="tag ' + (q.diff === 'easy' ? 'easy' : q.diff === 'mid' ? 'mid' : 'hard') + '">' +
+        (q.diff === 'easy' ? '易' : q.diff === 'mid' ? '中' : '难') + '</span>' +
+      '<span style="font-size:12px;color:var(--text-3);margin-left:auto">' +
+        esc(q.year) + ' 第 ' + q.no + ' 题' + (q.deriv ? ' · 答案为推导' : '') + '</span>';
+
+    var fb = '';
+    if (done) {
+      if (rec.ok) {
+        fb = '<div class="qz-fb ok"><div class="fb-h"><span class="mk">✓</span>对</div>' +
+          '正确答案 <b>' + 'ABC'[q.key] + '. ' + esc(q.opts[q.key]) + '</b>' +
+          '<div class="qz-src">考点：' + esc(q.topic) + '　来源：' + esc(q.year) + ' 第 ' + q.no + ' 题' +
+          (q.deriv ? '（原卷无答案，答案为推导）' : '（官方答案）') + '</div></div>';
+      } else {
+        // 关键：错因来自「你选的那一项」，不是笼统的「这题考什么」
+        var why = q.err[rec.picked];
+        fb = '<div class="qz-fb no"><div class="fb-h"><span class="mk">✗</span>错在动作，不在这题</div>' +
+          '<div style="margin-bottom:6px">你选了 <b>' + 'ABC'[rec.picked] + '. ' + esc(q.opts[rec.picked]) + '</b></div>' +
+          (why ? '<div style="margin-bottom:6px">→ <b>' + esc(why) + '</b></div>' : '') +
+          '<div>正确答案是 <b style="color:var(--ok)">' + 'ABC'[q.key] + '. ' + esc(q.opts[q.key]) + '</b></div>' +
+          '<div class="qz-src">考点：' + esc(q.topic) + '　来源：' + esc(q.year) + ' 第 ' + q.no + ' 题' +
+          (q.deriv ? '（原卷无答案，答案为推导）' : '（官方答案）') + '</div></div>';
+      }
+    }
+
+    var last = state.idx === state.queue.length - 1;
+    var bar = '<div class="qz-bar">' +
+      '<span class="qz-note">' + (done ? '错了就往下走，一轮结束看整体' : '选一个，立即判分') + '</span>' +
+      '<span class="qz-bar-r">' +
+        (done && !last ? '<button class="btn primary" id="qz-next">下一题 →</button>' : '') +
+        (done && last ? '<button class="btn primary" id="qz-finish">看结果</button>' : '') +
+      '</span></div>';
+
+    root.innerHTML = '<div class="qz-meta">' + meta + '</div>' +
+      '<div class="qz-stem">' + stemHTML(q.stem) + '</div>' +
+      '<div class="qz-opts">' + optsHTML + '</div>' + fb + bar;
+
+    root.querySelectorAll('.qz-opt').forEach(function(b){
+      b.onclick = function(){ pick(+b.dataset.i); };
+    });
+    var nx = document.getElementById('qz-next');
+    if (nx) nx.onclick = function(){ state.idx++; renderQ(); };
+    var fin = document.getElementById('qz-finish');
+    if (fin) fin.onclick = renderResult;
+  }
+
+  function pick(i){
+    var qi = state.idx;
+    if (state.answers[qi]) return;                 // 一题只能选一次
+    var q = Q[state.queue[qi]];
+    state.answers[qi] = { picked: i, ok: i === q.key };
+    renderQ();
+  }
+
+  /* ---------- 结果：按族归因 ---------- */
+  function renderResult(){
+    renderDots();
+    countEl.textContent = '已完成 ' + state.answers.filter(Boolean).length + ' / ' + state.queue.length;
+    // 出结果时把最后一题的题目卡收掉：否则结果上方还挂着「第 17 题」的题干与反馈，
+    // 读者会以为结果里那条红框是题目的一部分。
+    root.innerHTML = '';
+
+    var byFam = {};
+    state.answers.forEach(function(a, i){
+      if (!a) return;
+      var q = Q[state.queue[i]];
+      if (!byFam[q.fam]) byFam[q.fam] = { id: q.fam, name: q.famName, total: 0, ok: 0 };
+      byFam[q.fam].total++;
+      if (a.ok) byFam[q.fam].ok++;
+    });
+
+    var fams = Object.keys(byFam).map(function(k){ return byFam[k]; })
+      .sort(function(a, b){ return (a.ok / a.total) - (b.ok / b.total) || b.total - a.total; });
+
+    var totalN = fams.reduce(function(a, f){ return a + f.total; }, 0);
+    var okN = fams.reduce(function(a, f){ return a + f.ok; }, 0);
+    var weak = fams.filter(function(f){ return f.ok < f.total; });
+    var solid = fams.filter(function(f){ return f.ok === f.total; });
+
+    var famHTML = fams.map(function(f){
+      var rate = f.ok / f.total;
+      var cls = rate === 1 ? 'ok' : rate >= 0.5 ? 'mid' : 'no';
+      var meta = BANK.fams.find(function(x){ return x.id === f.id; });
+      // 「练这一族」点进去是把该族全部题排上（含本轮已做过的），
+      // 标签报的就该是这个数，不能报「本族还没做过的题数」——两者不一致就是骗人。
+      var all = meta ? meta.ids.length : f.total;
+      // 全对时不给练入口：诊断的目的是找到弱族，全对还催着练就是刷题。
+      var tail = rate === 1
+        ? '<span class="qz-fam-none">' + (all > f.total ? '本族共 ' + all + ' 题，本轮已对' : '本族已练完') + '</span>'
+        : '<a class="qz-fam-go" href="#" data-fam="' + f.id + '">练这一族（' + all + ' 题）→</a>';
+      return '<div class="qz-fam">' +
+        '<span class="qz-fam-n">' + esc(f.name) + '</span>' +
+        '<span class="qz-fam-bar"><i class="' + cls + '" style="width:' + Math.round(rate * 100) + '%"></i></span>' +
+        '<span class="qz-fam-s">' + f.ok + '/' + f.total + '</span>' + tail +
+        '</div>';
+    }).join('');
+
+    var wrongHTML = state.answers.map(function(a, i){
+      if (!a || a.ok) return '';
+      var q = Q[state.queue[i]];
+      var why = q.err[a.picked];
+      return '<div class="qz-wrong-item"><b>' + esc(q.famName) + '</b> · ' + esc(q.year) + ' 第 ' + q.no + ' 题：' +
+        '选了 <b>' + 'ABC'[a.picked] + '</b>，' + esc(why || '（无错因标注）') + '</div>';
+    }).join('');
+
+    var head = totalN === 0
+      ? '<div class="qz-res-top"><span class="qz-res-n">—</span></div><div class="qz-res-sub">还没做题。</div>'
+      : '<div class="qz-res-top">' +
+          '<span class="qz-res-n">' + okN + '<small>/' + totalN + '</small></span>' +
+          '<span class="qz-res-l">' + (okN === totalN ? '全对' : weak.length + ' 个族有错') + '</span>' +
+        '</div>' +
+        '<div class="qz-res-sub">' +
+          (okN === totalN
+            ? '这一轮全对。换成下一组题再验一次——同一族换一年还能全对，才算掌握。'
+            : '按族正确率从低到高排。<b>只练有错的族</b>，全对的族不用重做。') +
+        '</div>';
+
+    resEl.innerHTML = '<div class="card qz-res">' + head +
+      (totalN ? '<div style="margin-bottom:6px">' + famHTML + '</div>' : '') +
+      (wrongHTML ? '<div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border)">' +
+        '<div style="font-size:13px;font-weight:700;margin-bottom:4px">这一轮的错题</div>' + wrongHTML + '</div>' : '') +
+      '<div class="qz-bar"><span class="qz-note">结果只存在这台设备的浏览器里，不上传。</span>' +
+      '<span class="qz-bar-r"><button class="btn" id="qz-again">再练一轮</button></span></div>' +
+      '</div>';
+
+    // 存一轮：族级累计，供学情页用
+    var store = load();
+    store.rounds.push({ at: Date.now(), n: totalN, ok: okN, mode: state.mode });
+    fams.forEach(function(f){
+      if (!store.fam[f.id]) store.fam[f.id] = { total: 0, ok: 0 };
+      store.fam[f.id].total += f.total;
+      store.fam[f.id].ok += f.ok;
+    });
+    save(store);
+
+    resEl.querySelectorAll('[data-fam]').forEach(function(a){
+      a.onclick = function(e){ e.preventDefault(); startFam(a.dataset.fam); };
+    });
+    var again = document.getElementById('qz-again');
+    if (again) again.onclick = function(){ startRound(true); };
+    resEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  /* ---------- 三种开局 ---------- */
+  // 一轮：固定 17 题，覆盖全部族
+  // scroll 只在用户主动开局时执行：首屏进来不该被拽到题目中间，
+  // 那是页面顶部的 hero 与「本页只能练单选」的说明，跳过了读者就不知道范围。
+  function startRound(scroll){
+    state = { queue: BANK.round.slice(), idx: 0, answers: [], mode: 'round', famLabel: '' };
+    resEl.innerHTML = '';
+    renderQ();
+    if (scroll) cardEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  // 单族：把该族所有题都排上（含一轮里没抽到的）
+  function startFam(famId){
+    var f = BANK.fams.find(function(x){ return x.id === famId; });
+    if (!f) return;
+    state = { queue: f.ids.slice(), idx: 0, answers: [], mode: 'fam', famLabel: f.name };
+    resEl.innerHTML = '';
+    renderQ();
+    cardEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  startRound(false);
+})();
+</script>
 </main>
 <footer class="wrap">
   <p><b>西城区初一(上)英语期末考情分析站</b> · 样本：西城区 2021-22 / 2022-23 / 2023-24 / 2024-25 4 套期末真题，共 233 题逐题标注</p>

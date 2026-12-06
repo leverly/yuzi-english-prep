@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>学情数据 · 西城初一英语</title>
-<meta name="description" content="学情数据（建设中）">
+<meta name="description" content="单选 10 族累计正确率与逐轮记录，数据存在本机浏览器。">
 <style>
 :root{
   --r:16px; --r-sm:10px; --r-lg:22px; --r-pill:999px;
@@ -466,6 +466,90 @@ footer b{color:var(--text-2)}
   .phase-w{border-right:none;border-bottom:1px solid var(--border)}
   .pri{padding:16px 18px}
 }
+
+/* ============================ 练习页 ============================ */
+.qz-progress{display:flex;align-items:center;gap:9px;margin-bottom:16px}
+.qz-dots{display:flex;gap:4px;flex:1;min-width:0}
+.qz-dot{height:5px;flex:1;border-radius:3px;background:var(--bg-3);transition:.2s var(--ease)}
+.qz-dot.on{background:var(--accent)}
+.qz-dot.ok{background:var(--ok)}
+.qz-dot.no{background:var(--rose)}
+.qz-count{font-size:12.5px;color:var(--text-3);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+.qz{padding:26px 28px}
+.qz-meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:15px}
+.qz-stem{font-size:17px;line-height:1.85;color:var(--text);font-weight:520;margin-bottom:20px;white-space:pre-line}
+.qz-stem u{text-decoration:none;border-bottom:2px solid var(--accent);padding:0 22px}
+.qz-opts{display:flex;flex-direction:column;gap:9px}
+.qz-opt{
+  display:flex;align-items:flex-start;gap:11px;padding:13px 16px;border:1px solid var(--border-2);
+  border-radius:11px;cursor:pointer;transition:.15s var(--ease);background:var(--surface);
+  font-size:15px;line-height:1.6;text-align:left;width:100%;font-family:inherit;color:var(--text);
+}
+.qz-opt:hover{border-color:var(--accent);background:var(--accent-soft)}
+.qz-opt-k{
+  font-family:var(--mono);font-weight:700;color:var(--text-3);flex:none;
+  width:22px;height:22px;border-radius:6px;background:var(--bg-3);display:grid;place-items:center;font-size:12.5px;
+}
+.qz-opt.picked{border-color:var(--accent);background:var(--accent-soft)}
+.qz-opt.picked .qz-opt-k{background:var(--accent);color:#fff}
+.qz-opt.right{border-color:var(--ok);background:var(--ok-soft)}
+.qz-opt.right .qz-opt-k{background:var(--ok);color:#fff}
+.qz-opt.wrong{border-color:var(--rose);background:var(--rose-soft)}
+.qz-opt.wrong .qz-opt-k{background:var(--rose);color:#fff}
+.qz-opt[disabled]{cursor:default}
+.qz-opt[disabled]:hover{border-color:var(--border-2);background:var(--surface)}
+.qz-opt[disabled].right:hover{border-color:var(--ok);background:var(--ok-soft)}
+.qz-opt[disabled].wrong:hover{border-color:var(--rose);background:var(--rose-soft)}
+
+.qz-bar{display:flex;align-items:center;gap:10px;margin-top:20px;padding-top:16px;border-top:1px solid var(--border)}
+.qz-bar-r{margin-left:auto;display:flex;gap:8px;align-items:center}
+.qz-note{font-size:12.6px;color:var(--text-3);line-height:1.6}
+
+.qz-fb{margin-top:18px;padding:15px 18px;border-radius:var(--r-sm);font-size:13.8px;line-height:1.75}
+.qz-fb.ok{background:var(--ok-soft);border-left:3px solid var(--ok)}
+.qz-fb.no{background:var(--rose-soft);border-left:3px solid var(--rose)}
+.qz-fb b{font-weight:700}
+.qz-fb .fb-h{display:flex;align-items:center;gap:8px;font-weight:700;margin-bottom:7px;font-size:14.2px}
+.qz-fb .fb-h .mk{width:19px;height:19px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:12px;flex:none}
+.qz-fb.ok .fb-h .mk{background:var(--ok)}
+.qz-fb.no .fb-h .mk{background:var(--rose)}
+.qz-src{font-size:11.8px;color:var(--text-3);margin-top:9px;padding-top:8px;border-top:1px dashed var(--border-2)}
+
+.qz-res{padding:26px 28px}
+.qz-res-top{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.qz-res-n{font-size:40px;font-weight:800;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+.qz-res-n small{font-size:17px;font-weight:650;color:var(--text-3);margin-left:2px}
+.qz-res-l{font-size:13.4px;color:var(--text-2)}
+.qz-res-sub{font-size:13px;color:var(--text-3);margin-bottom:20px;line-height:1.7}
+
+.qz-fam{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--border)}
+.qz-fam:first-child{border-top:none}
+.qz-fam-n{font-size:13.8px;font-weight:650;flex:1;min-width:0}
+.qz-fam-s{font-size:12.6px;font-variant-numeric:tabular-nums;color:var(--text-2);font-weight:650;white-space:nowrap}
+.qz-fam-bar{width:74px;height:6px;border-radius:3px;background:var(--bg-3);overflow:hidden;flex:none}
+.qz-fam-bar i{display:block;height:100%;border-radius:3px}
+.qz-fam-bar i.ok{background:var(--ok)}
+.qz-fam-bar i.mid{background:var(--gold)}
+.qz-fam-bar i.no{background:var(--rose)}
+.qz-fam-go{font-size:12px;font-weight:650;color:var(--accent);text-decoration:none;white-space:nowrap}
+.qz-fam-go:hover{text-decoration:underline}
+.qz-fam-none{font-size:11.8px;color:var(--text-3);white-space:nowrap}
+
+.qz-wrong-item{padding:11px 0;border-top:1px solid var(--border);font-size:13.2px;line-height:1.65}
+.qz-wrong-item:first-child{border-top:none}
+.qz-wrong-item b{color:var(--rose)}
+
+/* 窄屏：题干用 pre-line 保换行，选项要能折行，底栏竖排 */
+@media (max-width:720px){
+  .qz{padding:20px 18px}
+  .qz-res{padding:20px 18px}
+  .qz-stem{font-size:15px}
+  .qz-opt{font-size:14.2px;padding:12px 14px}
+  .qz-bar{flex-direction:column;align-items:stretch;gap:10px}
+  .qz-bar-r{margin-left:0;justify-content:space-between}
+  .qz-fam-bar{width:52px}
+}
 </style>
 </head>
 <body>
@@ -480,30 +564,139 @@ footer b{color:var(--text-2)}
 </div></header>
 <main class="wrap">
 
-<section class="hero" style="padding-bottom:10px">
+<section class="hero" style="padding-bottom:8px">
   <div class="hero-stack">
     <div>
-      <div class="hero-badge"><span class="dot-live"></span>分步建设中</div>
-      <h1 style="font-size:clamp(26px,3.2vw,36px)">学情数据</h1>
-      <p class="lede">每一轮的结果都记下来，看的是「同一类错误还会不会再犯」。</p>
+      <div class="hero-badge"><span class="dot-live"></span>练习记录 · 存在这台设备</div>
+      <h1 style="font-size:clamp(25px,3vw,34px)">看的是「同一族第二次还错不错」</h1>
+      <p class="lede">
+        单选题库 40 题、10 个语法族。每练一轮，
+        族级正确率就累加一次——这里看的是<b>累计</b>，不是最后一轮。
+      </p>
     </div>
   </div>
 </section>
 
+<div class="note warn">
+  <b>这里是累计口径，练习页是单轮口径。</b>
+  练习页只报「这一轮」对了几题；同一族的跨轮累计只在本页出现。
+  两者混在一页，会出现「刚做完一轮 17/17，学情却显示 62%」这种自相矛盾的画面。
+</div>
+
+
+<section class="section" id="cumulative">
+  <div class="section-head"><div class="section-head-left">
+    <span class="kicker">累计</span>
+    <h2>各族累计正确率</h2>
+    <span class="sub">跨轮累加，样本越多越可信</span>
+  </div></div>
+  
+<div class="card" id="hx-card"><div id="hx-body"><p style="color:var(--text-3);font-size:13.5px">读取中…</p></div></div>
+
+</section>
+
+
 <section class="section">
   <div class="section-head"><div class="section-head-left">
-    <span class="kicker">待建内容</span>
-    <h2>这一页要放什么</h2>
-    <span class="sub">按规划逐项填，填完一项勾一项</span>
+    <span class="kicker">逐轮</span>
+    <h2>每一轮做了什么</h2>
+    <span class="sub">最近 12 轮，新的在前</span>
   </div></div>
-  <ul class="clean">
-    <li><b>逐轮记录</b>：时间 / 得分 / 用时 / 四部分各自的得分</li><li><b>四部分掌握度</b>：累计各部分的正确率</li><li><b>错因分布</b>：拼错 / 形式错 / 没思路各几次</li><li><b>复现率</b>：同一考点族第二次做是否还错——这是唯一有意义的进步指标</li>
-  </ul>
-  <div class="note warn" style="margin-top:18px">
-    <b>当前状态：占位。</b>导航已经指向这里，但内容还没做。
-    先立导航是为了让整体形态可见，不代表这些功能已完成。
-  </div>
+  
+<div class="card" id="hx-rounds"><p style="color:var(--text-3);font-size:13.5px">读取中…</p></div>
+
 </section>
+
+<script>
+(function(){
+  var LS = 'yq-single-v1';
+  var bodyEl = document.getElementById('hx-body');
+  var roundEl = document.getElementById('hx-rounds');
+  if (!bodyEl) return;
+
+  var store = null;
+  try { store = JSON.parse(localStorage.getItem(LS)); } catch(e){}
+
+  function esc(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+
+  if (!store || !store.fam || !Object.keys(store.fam).length) {
+    bodyEl.innerHTML = '<p style="color:var(--text-2);font-size:13.8px;line-height:1.75">' +
+      '还没有练习记录。<a href="practice.html" style="color:var(--accent);font-weight:650">先做一轮诊断</a>，' +
+      '做完回到这里就能看到各族累计正确率。</p>';
+    roundEl.innerHTML = '<p style="color:var(--text-3);font-size:13.5px">暂无记录。</p>';
+    return;
+  }
+
+  /* 族名映射：从 practice.html 内嵌题库取，避免两处硬编码族名 */
+  var NAMES = {"f-tense":"时态与动词形式","f-pron":"代词","f-agree":"主谓一致","f-whq":"疑问句","f-prep":"介词","f-therebe":"there be 句型","f-conj":"连词与逻辑","f-comm":"情景交际","f-neg":"否定句","f-adjadv":"形容词副词辨析"};
+
+  var rows = Object.keys(store.fam).map(function(id){
+    var v = store.fam[id];
+    return { id: id, name: NAMES[id] || id, total: v.total, ok: v.ok, rate: v.total ? v.ok / v.total : 0 };
+  }).sort(function(a, b){ return a.rate - b.rate || b.total - a.total; });
+
+  var totN = rows.reduce(function(a, r){ return a + r.total; }, 0);
+  var okN = rows.reduce(function(a, r){ return a + r.ok; }, 0);
+  // 样本 >=2 的族才纳入「最弱」判定
+  var reliable = rows.filter(function(r){ return r.total >= 2; });
+  // 并列必须认：rows 已按正确率升序，若头几名正确率相同，只能报「并列最弱 N 族」，
+  // 不能只取第一个说「最弱的是它」——那是排序产物，不是结论（一轮全错时 10 族会全并列）。
+  var minRate = reliable.length ? reliable[0].rate : 0;
+  var weakestGroup = reliable.filter(function(r){ return r.rate === minRate; });
+  var weakestNames = weakestGroup.map(function(r){ return esc(r.name); });
+  var weakestText = !reliable.length
+    ? '各族累计样本都还不足 2 题，暂时判不出最弱族——小族一轮只有 1 题，错 1 题就是 0%，据此下结论会误伤。'
+    : minRate === 1
+      ? '累计各族全对，没有弱族。'
+      : (weakestGroup.length > 1
+        ? '累计并列最弱的 ' + weakestGroup.length + ' 个族：<b style="color:var(--rose)">' +
+          weakestNames.join('、') + '</b>（各 ' + weakestGroup[0].ok + '/' + weakestGroup[0].total + '）。'
+        : '累计最弱的族是 <b style="color:var(--rose)">' + weakestNames[0] + '</b>（' +
+          weakestGroup[0].ok + '/' + weakestGroup[0].total + '）。');
+
+  var head = '<div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px">' +
+    '<span style="font-size:38px;font-weight:800;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums">' +
+      okN + '<small style="font-size:16px;font-weight:650;color:var(--text-3);margin-left:2px">/' + totN + '</small></span>' +
+    '<span style="font-size:13.4px;color:var(--text-2)">累计答对（' + (store.rounds ? store.rounds.length : 0) + ' 轮）</span>' +
+    '</div>' +
+    '<div style="font-size:13px;color:var(--text-3);line-height:1.7;margin-bottom:18px">' + weakestText + '</div>';
+
+  var rowsHTML = rows.map(function(r){
+    var cls = r.rate === 1 ? 'ok' : r.rate >= 0.5 ? 'mid' : 'no';
+    var note = r.total < 2 ? '<span style="font-size:11.6px;color:var(--text-3);white-space:nowrap">样本少</span>'
+      : (r.rate === 1 ? '<span style="font-size:11.6px;color:var(--ok);white-space:nowrap">稳</span>'
+      : r.rate >= 0.5 ? '<span style="font-size:11.6px;color:var(--gold);white-space:nowrap">不稳</span>'
+      : '<span style="font-size:11.6px;color:var(--rose);white-space:nowrap">弱</span>');
+    return '<div class="qz-fam">' +
+      '<span class="qz-fam-n">' + esc(r.name) + '</span>' +
+      '<span class="qz-fam-bar"><i class="' + cls + '" style="width:' + Math.round(r.rate * 100) + '%"></i></span>' +
+      '<span class="qz-fam-s">' + r.ok + '/' + r.total + '</span>' + note +
+      '</div>';
+  }).join('');
+
+  bodyEl.innerHTML = head + rowsHTML +
+    '<div style="margin-top:14px;padding-top:13px;border-top:1px solid var(--border);font-size:12.2px;color:var(--text-3);line-height:1.7">' +
+    '样本少于 2 题的族标「样本少」，不参与最弱族判定。想让它进判定，去练习页把这一族补练一轮。</div>';
+
+  // 逐轮
+  var rounds = (store.rounds || []).slice(-12).reverse();
+  roundEl.innerHTML = rounds.length
+    ? '<div class="tbl-wrap"><table><thead><tr><th>时间</th><th class="num">答对</th><th class="num">题数</th><th class="num">正确率</th></tr></thead><tbody>' +
+      rounds.map(function(r){
+        var d = new Date(r.at);
+        var p = r.n ? Math.round((r.ok / r.n) * 100) : 0;
+        return '<tr><td>' + d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' +
+          String(d.getDate()).padStart(2,'0') + ' ' + String(d.getHours()).padStart(2,'0') + ':' +
+          String(d.getMinutes()).padStart(2,'0') + '</td><td class="num">' + r.ok +
+          '</td><td class="num">' + r.n + '</td><td class="num">' + p + '%</td></tr>';
+      }).join('') + '</tbody></table></div>'
+    : '<p style="color:var(--text-3);font-size:13.5px">暂无记录。</p>';
+})();
+</script>
 </main>
 <footer class="wrap">
   <p><b>西城区初一(上)英语期末考情分析站</b> · 样本：西城区 2021-22 / 2022-23 / 2023-24 / 2024-25 4 套期末真题，共 233 题逐题标注</p>

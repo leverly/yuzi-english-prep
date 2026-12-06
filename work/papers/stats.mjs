@@ -68,6 +68,69 @@ export { TEXTBOOK, TEXTBOOK_READY };
       throw new Error(`样本年份不连续：${examYears[i - 1]} 与 ${examYears[i]} 之间断档`);
     }
   }
+
+  /* ---------------- 单选题面完整性（练习端依赖，缺一条就不能判分） ---------------- */
+  // 单选必须「题干 + 3 选项 + key」齐全。缺一格，练习页就无法判分，
+  // 且会静默退化成「只有考点名」的空壳 —— 这正是首版台账踩过的坑。
+  {
+    const singles = LEDGER.filter((q) => q.seg === '单选');
+    if (singles.length !== 40) throw new Error(`单选台账 ${singles.length} 条，应为 40 条（每卷 10 条 × 4 卷）`);
+
+    for (const q of singles) {
+      if (!q.stemText) throw new Error(`单选 ${q.p} 第 ${q.no} 题缺 stemText`);
+      if (!Array.isArray(q.opts) || q.opts.length !== 3) {
+        throw new Error(`单选 ${q.p} 第 ${q.no} 题 opts 应有 3 项，实有 ${q.opts ? q.opts.length : 0}`);
+      }
+      if (q.opts.some((o) => typeof o !== 'string' || !o.trim())) {
+        throw new Error(`单选 ${q.p} 第 ${q.no} 题有空的选项`);
+      }
+      if (!Number.isInteger(q.key) || q.key < 0 || q.key > 2) {
+        throw new Error(`单选 ${q.p} 第 ${q.no} 题 key 必须是 0/1/2，实为 ${q.key}`);
+      }
+      // 空白处必须存在，否则题干不是「配空题」，练习页无从作答
+      if (!/_{2,}/.test(q.stemText)) throw new Error(`单选 ${q.p} 第 ${q.no} 题 stemText 无空白标记`);
+      // 答案来源：三份教师版必须来自官方答案；无答案卷必须显式标注推导
+      const meta = PAPERS_META.find((p) => p.id === q.p);
+      if (meta.hasAnswer) {
+        if (q.ansSrc) throw new Error(`单选 ${q.p} 第 ${q.no} 题有官方答案，不该标 ansSrc=${q.ansSrc}`);
+      } else if (!q.ansSrc || !q.ansSrc.includes('推导')) {
+        throw new Error(`单选 ${q.p} 第 ${q.no} 题原卷无答案，必须标 ansSrc=推导（当前 ${q.ansSrc}）`);
+      }
+    }
+
+    // 正确选项不得在三个选项里重复（重复说明抄错）
+    for (const q of singles) {
+      if (new Set(q.opts).size !== 3) throw new Error(`单选 ${q.p} 第 ${q.no} 题三个选项有重复：${q.opts.join(' / ')}`);
+    }
+
+    // topic 必须与该题在同一族里是「具体考点」而非整句 —— 至少不能是空的
+    for (const q of singles) {
+      if (!q.topic || !q.topic.trim()) throw new Error(`单选 ${q.p} 第 ${q.no} 题缺 topic`);
+    }
+
+    /* 错因层：干扰项反推。这是练习端判「错在哪」的唯一依据，
+       缺一条就等于该题做错后只能说「错了」，说不出为什么。 */
+    for (const q of singles) {
+      if (!Array.isArray(q.errTags) || q.errTags.length !== 3) {
+        throw new Error(`单选 ${q.p} 第 ${q.no} 题 errTags 应有 3 格（对应 A/B/C），实有 ${q.errTags ? q.errTags.length : 0}`);
+      }
+      if (q.errTags[q.key] !== null) {
+        throw new Error(`单选 ${q.p} 第 ${q.no} 题正确项（${'ABC'[q.key]}）位置上不该有错因`);
+      }
+      const filled = q.errTags.filter((x) => x !== null);
+      if (filled.length !== 2) throw new Error(`单选 ${q.p} 第 ${q.no} 题应有 2 条错因（两个干扰项各一条），实有 ${filled.length}`);
+      for (const t of filled) {
+        if (typeof t !== 'string' || t.trim().length < 4) {
+          throw new Error(`单选 ${q.p} 第 ${q.no} 题错因过短或为空：「${t}」`);
+        }
+        // 错因必须解释「为什么这条错」，不能只是复述选项本身
+        const optTexts = q.opts.map((o) => o.trim().toLowerCase());
+        if (optTexts.includes(t.trim().toLowerCase())) {
+          throw new Error(`单选 ${q.p} 第 ${q.no} 题错因只是复述了选项「${t}」，没说明错在哪`);
+        }
+      }
+    }
+  }
 }
 
 /* ============================ 逐卷统计 ============================ */
@@ -722,3 +785,135 @@ export const READ_BY_PASSAGE = (() => {
     };
   });
 })();
+
+/* ============================ 单选练习（诊断题库） ============================ */
+// 为什么只做单选：
+//   它是唯一「题面 + 三选项 + 官方答案 + 干扰项错因」四项齐全的板块（40 题）。
+//   阅读选择有 51 题但多数缺干扰项结构，完形缺方框词，听填缺音频。
+//   先把一条完整链路跑通，再按同一口径铺开其他板块。
+//
+// 一轮题的取法（18 题覆盖 10 族）：
+//   族题量 ≥2 的取 2 题，只有 1 题的取 1 题 —— 这样一轮能覆盖全部 10 族，
+//   而题量最大的时态族也不会因为「均分」而被削到 1 题。
+//   每族优先取「跨卷分散」的两题：同一族里尽量来自不同年份，
+//   否则一轮 18 题可能全落在同一套卷上，学生记住的是卷子不是规则。
+export const SINGLE_ITEMS = LEDGER
+  .filter((q) => q.seg === '单选')
+  .map((q) => ({
+    id: `${q.p}-${q.no}`,
+    p: q.p,
+    no: q.no,
+    fam: q.fam,
+    famName: FAM_NAME[q.fam],
+    topic: q.topic,
+    stemText: q.stemText,
+    opts: q.opts,
+    key: q.key,
+    errTags: q.errTags,
+    cat: q.cat,
+    diff: q.diff,
+    ansSrc: q.ansSrc || null,
+    year: PAPER_STATS.find((s) => s.id === q.p).label,
+  }));
+
+// 按族分组，族内按「官方答案优先 + 年份分散」取题
+export const SINGLE_BY_FAM = (() => {
+  const map = new Map();
+  for (const it of SINGLE_ITEMS) {
+    if (!map.has(it.fam)) map.set(it.fam, []);
+    map.get(it.fam).push(it);
+  }
+  const out = [];
+  for (const [fam, items] of map) {
+    const sorted = [...items].sort((a, b) => a.year.localeCompare(b.year) || a.no - b.no);
+
+    /* 一轮取题两条优先级：
+       ① 有官方答案的优先 —— 2021-22 原卷无答案，那 10 题的 key 是推导的。
+          练习要判分，依据越硬越好，推导题只在族内官方题不够时才用。
+       ② 同优先级内年份分散 —— 否则一轮可能全落在同一套卷上，
+          学生记住的是那套卷的顺序，不是规则本身。 */
+    const derived = (q) => (q.ansSrc ? 1 : 0);
+    const byRank = [...sorted].sort((a, b) => derived(a) - derived(b) || a.year.localeCompare(b.year) || a.no - b.no);
+    const picked = [];
+    const usedYears = new Set();
+
+    // 第一轮：官方答案 + 每年至多一题
+    for (const it of byRank) {
+      if (picked.length >= 2) break;
+      if (derived(it)) continue;
+      if (usedYears.has(it.year)) continue;
+      picked.push(it);
+      usedYears.add(it.year);
+    }
+    // 第二轮：官方答案、允许同一年
+    for (const it of byRank) {
+      if (picked.length >= 2) break;
+      if (derived(it)) continue;
+      if (picked.includes(it)) continue;
+      picked.push(it);
+    }
+    // 第三轮：族内官方题不够 2 题，才用推导题
+    for (const it of sorted) {
+      if (picked.length >= 2) break;
+      if (picked.includes(it)) continue;
+      picked.push(it);
+    }
+
+    out.push({
+      fam,
+      name: FAM_NAME[fam],
+      items: sorted,
+      roundPick: picked.slice(0, 2),
+      avgPerYear: +(items.reduce((a, x) => a + (x.score || 1), 0) / N_PAPERS).toFixed(1),
+      perPaperHit: new Set(items.map((x) => x.p)).size,
+    });
+  }
+  // 族顺序：年均分高的在前（时态 2 分/年 > 只考过一次的小族）
+  return out.sort((a, b) => b.avgPerYear - a.avgPerYear || b.items.length - a.items.length);
+})();
+
+// 一轮 = 各族 roundPick 拼起来，按族顺序
+export const ROUND_QUESTIONS = SINGLE_BY_FAM.flatMap((f) => f.roundPick);
+
+export const SINGLE_STATS = {
+  total: SINGLE_ITEMS.length,
+  famCount: SINGLE_BY_FAM.length,
+  roundSize: ROUND_QUESTIONS.length,
+  // 答案来源：有官方答案的题数 / 需说明推导的题数
+  official: SINGLE_ITEMS.filter((it) => !it.ansSrc).length,
+  derived: SINGLE_ITEMS.filter((it) => !!it.ansSrc).length,
+  // 一轮覆盖的分值：单选每题 1 分，所以题数即分值
+  roundScore: ROUND_QUESTIONS.length,
+};
+
+/* 完备性：一轮必须覆盖全部族，且不含重复题 */
+{
+  const ids = ROUND_QUESTIONS.map((q) => q.id);
+  if (new Set(ids).size !== ids.length) throw new Error('一轮题里有重复题目');
+  const fams = new Set(ROUND_QUESTIONS.map((q) => q.fam));
+  if (fams.size !== SINGLE_BY_FAM.length) {
+    throw new Error(`一轮只覆盖 ${fams.size} 族，应为 ${SINGLE_BY_FAM.length} 族`);
+  }
+  // 每题必须能判分
+  for (const q of SINGLE_ITEMS) {
+    if (!Array.isArray(q.opts) || q.opts.length !== 3) throw new Error(`${q.id} 选项数不对`);
+    if (!Number.isInteger(q.key)) throw new Error(`${q.id} 缺 key`);
+    if (!Array.isArray(q.errTags) || q.errTags.length !== 3) throw new Error(`${q.id} 缺 errTags`);
+    // 题干里的空白数必须为 1：多空题需要多输入框，当前判分口径不支持
+    const blanks = (q.stemText.match(/_{2,}/g) || []).length;
+    if (blanks !== 1) throw new Error(`${q.id} 题干有 ${blanks} 个空，单选判分只支持 1 空`);
+  }
+  // 一轮取题优先官方答案：推导题只允许出现在「族内只有推导题」的情况
+  for (const f of SINGLE_BY_FAM) {
+    const d = f.roundPick.filter((q) => q.ansSrc).length;
+    const avail = f.items.filter((q) => !q.ansSrc).length;
+    if (d > 0 && avail >= f.roundPick.length) {
+      throw new Error(`族「${f.name}」一轮取了 ${d} 道推导题，但该族有 ${avail} 道官方答案题可替代`);
+    }
+  }
+  // 一轮里推导题总量必须有上限：超过三分之一说明取题逻辑退化了
+  const derivedInRound = ROUND_QUESTIONS.filter((q) => q.ansSrc).length;
+  if (derivedInRound > Math.floor(ROUND_QUESTIONS.length / 3)) {
+    throw new Error(`一轮 ${ROUND_QUESTIONS.length} 题里有 ${derivedInRound} 题答案靠推导，超过三分之一`);
+  }
+}
