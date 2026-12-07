@@ -24,7 +24,6 @@ import {
 import {
   GRAM100_ITEMS, GRAM100_BY_FAM, GRAM100_STATS, GRAM100_FAM_NAME,
 } from './work/papers/grammar100.mjs';
-import { ARENA_CSS, arenaScript } from './work/papers/arena.mjs';
 import { LEDGER, CAT_NOTE, FAM_DEFS } from './work/papers/ledger.mjs';
 
 const SITE = {
@@ -664,12 +663,12 @@ const GRAMMAR_SUBS = [
   { id: 'sent', file: 'special-grammar-sent.html', label: '汉译英' },
 ];
 
-// 备考诊断的二级：真题诊断 + 语法闯关（100 题练习卷的游戏化形态）。
+// 备考诊断的二级：真题诊断 + 语法复习卷。
 // 100 题是练习卷不是真题，两套题库的口径（3 选项/官方答案 vs 4 选项/推导答案）
 // 与存储都不同，所以分页而不是同页两个卡片——同页会让人以为是一套题。
 const PRACTICE_SUBS = [
   { id: 'real', file: 'practice.html', label: '真题诊断' },
-  { id: 'gram100', file: 'practice-grammar.html', label: '语法闯关' },
+  { id: 'gram100', file: 'practice-grammar.html', label: '语法复习卷' },
 ];
 
 function practiceTabs(activeSub) {
@@ -698,7 +697,7 @@ const crumb = (items) => `<div class="crumb">${items
   .map((it, i) => (i === items.length - 1 ? `<b>${it.label}</b>` : `<a href="${it.href}">${it.label}</a><span class="sep">/</span>`))
   .join('')}</div>`;
 
-function page(active, title, desc, body, extraCSS = '') {
+function page(active, title, desc, body) {
   return `<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -706,7 +705,7 @@ function page(active, title, desc, body, extraCSS = '') {
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
-<style>${CSS}</style>${extraCSS ? `<style>${extraCSS}</style>` : ''}
+<style>${CSS}</style>
 </head>
 <body>
 <header class="site-head"><div class="hdr-in">
@@ -812,7 +811,7 @@ function buildHome() {
         </a>
         <a class="mission-item" href="practice.html">
           <span class="mi-ico rose">📝</span>
-          <span class="mi-main"><b>备考诊断</b><small>真题一轮 · 语法闯关 ${GRAM100_STATS.total} 题 · 答对点亮</small></span>
+          <span class="mi-main"><b>备考诊断</b><small>真题一轮 · 语法复习卷 ${GRAM100_STATS.total} 题 · 都带归因</small></span>
           <span class="mi-go">开始 →</span>
         </a>
       </div>
@@ -1541,8 +1540,8 @@ ${specialHead(
           <span class="pl-go">进入 →</span>
         </a>
         <a class="part-link" href="practice-grammar.html">
-          <span>语法闯关 ${GRAM100_STATS.total} 题 · 答对点亮</span>
-          <small>${GRAM100_STATS.famCount} 个语法区 · 每题带解析</small>
+          <span>语法复习卷 ${GRAM100_STATS.total} 题 · 每题带解析</span>
+          <small>按 ${GRAM100_STATS.famCount} 类练 · 4 选项</small>
           <span class="pl-go">去做 →</span>
         </a>
       </div>
@@ -2366,7 +2365,7 @@ ${practiceTabs('real')}
   <b>本页只能练单选。</b>阅读 ${SEG_SCORE['阅读选择'].avg ? '' : ''}51 题、完形 40 题、听填 16 题在台账里只有题号与考点，
   没有选项和干扰项，判不出「错在哪」——把它们做成练习就是假装能判分。
   音标与汉译英已做成自评，在<a href="special.html" style="color:var(--accent-soft-text,var(--accent));font-weight:650">专项复习</a>。
-  想按语法点补练，去<b><a href="practice-grammar.html" style="color:var(--accent-soft-text,var(--accent));font-weight:650">语法闯关 ${GRAM100_STATS.total} 题</a></b>：答对点亮一个语法点，每题带解析。
+  想按语法点补练，去<b><a href="practice-grammar.html" style="color:var(--accent-soft-text,var(--accent));font-weight:650">语法复习卷 ${GRAM100_STATS.total} 题</a></b>（4 选项、每题带解析）。
 </div>
 
 ${section('开始', `${SINGLE_STATS.roundSize} 道单选`, `${SINGLE_STATS.famCount} 族各 1–2 题，做完自动归因`, `
@@ -2410,14 +2409,88 @@ ${SINGLE_BY_FAM.map((f) => `<tr>
     body + drillScript(bank));
 }
 
+/* ---------- 备考诊断 · 语法复习卷（独立页） ---------- */
+// 为什么独立成页而不是挂在真题诊断页尾：
+//   两套题库的选项数（3 / 4）、答案来源（官方 / 推导）、分类体系（10 族 / 12 类）、
+//   存储键都不同。同页两个卡片会让人以为「练的是同一套题的两部分」。
+//   分页后每页只讲一件事，二级标签负责互通。
+function buildPracticeGrammar() {
+  const famCount = GRAM100_STATS.famCount;
+  const total = GRAM100_STATS.total;
+  const maxCount = Math.max(...GRAM100_BY_FAM.map((f) => f.count));
+
+  const body = `
+<p class="crumb"><a href="practice.html">备考诊断</a><span class="sep">/</span><b>语法复习卷</b></p>
+${practiceTabs('gram100')}
+
+<section class="hero" style="padding-bottom:8px">
+  <div class="hero-stack">
+    <div>
+      <div class="hero-badge"><span class="dot-live"></span>练习卷 · ${total} 题 · ${famCount} 类语法点</div>
+      <h1 style="font-size:clamp(25px,3vw,34px)">按语法点练，每题给解析</h1>
+      <p class="lede">
+        ${total} 道单选覆盖全册 ${famCount} 类语法点。选完立即判分，给出正确答案 + 解析；
+        选错还会指出你那一项错在哪。可挑一类练，也可整套连做。
+      </p>
+    </div>
+  </div>
+</section>
+
+<div class="note warn">
+  <b>这是练习卷，不是真题。</b>来自《初一英语·期末语法复习单选 100 题》，
+  覆盖全册重点、${famCount} 类语法点，比真题诊断更全更细。
+  原卷<b>只有答题卡、没有答案区</b>，所以下面的答案与解析是本站逐题推导的——发现疑问请以课本规则核对。
+  真题口径的分析与诊断在<a href="practice.html" style="color:var(--accent-soft-text,var(--accent));font-weight:650">真题诊断</a>页，两页不混算。
+</div>
+
+${section('开始', `${total} 题`, '按类练或整套连做，答完立即给解析', `
+<div class="card qz" id="g100-card">
+  <div class="qz-progress">
+    <div class="qz-dots" id="g100-dots"></div>
+    <span class="qz-count" id="g100-count"></span>
+  </div>
+  <div id="g100-body"></div>
+</div>
+<div id="g100-result"></div>
+`, 'gram100')}
+
+${section('分类与题量', `${famCount} 类 · 各几题`, '分类按考法归并，不按题号', `
+<div class="tbl-wrap">
+<table>
+<thead><tr><th>语法类</th><th>考什么</th><th class="num">题数</th><th class="num">占比</th></tr></thead>
+<tbody>
+${GRAM100_BY_FAM.map((f) => `<tr>
+  <td><b>${esc(f.name)}</b></td>
+  <td class="wrap-cell" style="font-size:12.6px;color:var(--text-2)">${esc(f.note)}</td>
+  <td class="num cell-hi">${f.count}</td>
+  <td class="num">${Math.round((f.count / total) * 100)}%</td>
+</tr>`).join('')}
+</tbody>
+<tfoot><tr><td>合计</td><td>—</td><td class="num">${total}</td><td class="num">100%</td></tr></tfoot>
+</table>
+</div>
+<div class="note" style="margin-top:14px">
+  <b>分类口径与真题页的 10 族不同。</b>这里按「语法点」切成 ${famCount} 类
+  （含情态动词、名词与冠词、动词搭配、词汇辨析这些真题单选里少见的类），
+  所以两页的正确率不能相加，也不共用一份累计。
+  题量最多的类是${esc(GRAM100_BY_FAM[0].name)}（${GRAM100_BY_FAM[0].count} 题，${Math.round((GRAM100_BY_FAM[0].count / total) * 100)}%），
+  最少的类各有 ${Math.min(...GRAM100_BY_FAM.map((f) => f.count))} 题——小类错 1 题就是 0%，
+  看正确率时先看样本够不够。
+</div>
+`)}
+`;
+  return page('practice-grammar.html', `语法复习卷 · ${SITE.short}`,
+    `语法复习 ${total} 题练习卷，${famCount} 类语法点，4 选项，每题带解析。`,
+    body + drillScript(practice100Bank()));
+}
+
 /* 练习卷题库：100 题语法复习单选（4 选项）。
    与真题诊断的差别，全部体现在这个对象里：
      · letters 'ABCD'：四选项
-     · storeKey 'yq-gram100-v1'：学情数据页读的「累计正确率」，与真题的 yq-single-v1 分开
-     · gameKey 'yq-arena-v1'：闯关进度（点亮 / XP / 连击 / 段位），只属于本页
-       两者分开存：学情页要的是「答对多少」，游戏要的是「点亮了哪些」，混在一个键里
-       任何一方改结构都会让另一方读到半截数据。
-     · runSize / mixSize / xp*：玩法参数，页面文案里的数字也从这里取，不写死在模板里 */
+     · storeKey 'yq-gram100-v1'：独立一份，不写真题的 yq-single-v1 ——
+       这 12 类不是真题的 10 个族，混进同一份 localStorage 会让学情页把两种口径累加在一起。
+       学情页读两份、分两块展示，不合并。
+     · autoStart false：进来先挑范围（按类 / 整套），不直接压 100 题 */
 function practice100Bank() {
   return {
     questions: GRAM100_ITEMS.map((q) => ({
@@ -2438,87 +2511,23 @@ function practice100Bank() {
     fams: GRAM100_BY_FAM.map((f) => ({
       id: f.fam,
       name: f.name,
-      note: f.note,
       ids: f.items.map((q) => `g${q.no}`),
     })),
     letters: 'ABCD',
     storeKey: 'yq-gram100-v1',
-    gameKey: 'yq-arena-v1',
     storeNote: '结果存在这台设备的浏览器里，学情数据页单独统计这一块。',
-    sourceLabel: '语法闯关',
+    sourceLabel: '语法复习卷',
+    emptyHint: '选一个，立即判分并给出解析',
     prefix: 'g100',
-    runSize: 6,
-    mixSize: 20,
-    xpPer: 12,
-    xpFix: 5,
-    xpRep: 2,
+    autoStart: false,
+    // 100 题是「按类练」的练习卷，不是诊断：全对时不该说「换一组题再验一次」
+    famUnit: '类',
+    allOkText: '这一轮全对。整套连做过一遍，' + GRAM100_STATS.famCount + ' 类都稳了，再回上面的真题诊断验一次。',
   };
 }
 
-/* ---------- 备考诊断 · 语法闯关（100 题练习卷的游戏化形态，独立页） ---------- */
-// 为什么独立成页：两套题库的选项数（3 / 4）、答案来源（官方 / 推导）、
-// 分类体系（10 族 / 12 类）、存储键都不同，同页两张卡片会让人以为是一套题的两部分。
-//
-// 为什么是游戏而不是再发一张白底题卡：
-//   这 100 题的对象是「巩固」，不是「诊断」。诊断要暴露弱项，巩固要让人愿意做第二遍、第三遍。
-//   所以把「100 题」做成 12 个可点亮的语法区：每局 6 题、答对点亮一个语法点、
-//   连击涨经验、答错不扣分且那道题隔几题回来一次。学习动作本身就是游戏动作，
-//   没有「先玩小游戏再弹出题卡」的割裂层。
-function buildPracticeGrammar() {
-  const famCount = GRAM100_STATS.famCount;
-  const total = GRAM100_STATS.total;
-  const bank = practice100Bank();
-
-  const body = `
-<p class="crumb"><a href="practice.html">备考诊断</a><span class="sep">/</span><b>语法闯关</b></p>
-${practiceTabs('gram100')}
-
-<section class="hero" style="padding-bottom:4px">
-  <div class="hero-stack">
-    <div>
-      <div class="hero-badge"><span class="dot-live"></span>闯关模式 · ${total} 题 · ${famCount} 个语法区</div>
-      <h1 style="font-size:clamp(25px,3vw,34px)">把 ${total} 个语法点，<br><span class="accent-word">一个一个点亮</span></h1>
-      <p class="lede">
-        ${famCount} 个语法区，每局最多 ${bank.runSize} 题。答对点亮一个语法点，连击涨经验；
-        答错不扣分，那道题隔几题会回来找你一次。选项每局重排，记位置没用。
-      </p>
-    </div>
-  </div>
-</section>
-
-<div class="arena">
-  <div class="arena-top">
-    <div class="arena-brand"><span class="ab-dot"></span>语法训练舱<small>GRAMMAR ARENA</small></div>
-    <button class="arena-snd" id="arena-snd" aria-pressed="true" aria-label="音效开关">♪</button>
-  </div>
-  <div class="arena-hud" id="arena-hud"></div>
-  <div class="arena-stage" id="g100-body"></div>
-  <div class="arena-foot">
-    规则只有三条：<b>答错不扣分</b> · <b>错题隔几题回来一次</b> · <b>没有倒计时</b>。
-    进度存在这台设备的浏览器里，换设备就从头点亮。
-  </div>
-</div>
-
-<div class="note warn" style="margin-top:20px">
-  <b>这是练习卷，不是真题。</b>来自《初一英语·期末语法复习单选 ${total} 题》，
-  原卷<b>只有答题卡、没有答案区</b>——所有答案与解析都是本站逐题推导的，
-  发现疑问请以课本规则核对。真题口径的分析与诊断在
-  <a href="practice.html" style="color:var(--accent-soft-text,var(--accent));font-weight:650">真题诊断</a>页。
-</div>
-<div class="note" style="margin-top:10px">
-  <b>${famCount} 个语法区与真题页的 10 族不是同一把尺子。</b>这里按「语法点」切
-  （含情态动词、名词与冠词、动词搭配、词汇辨析这些真题单选里少见的类），
-  所以两页的正确率不能相加，学情数据页也分两块展示。
-  本页的「点亮」是本机进度，不是卷面分数。
-</div>
-`;
-  return page('practice-grammar.html', `语法闯关 · ${SITE.short}`,
-    `语法闯关：${total} 题练习卷拆成 ${famCount} 个语法区，答对点亮、连击涨经验、答错不扣分，每题带解析。`,
-    body + arenaScript(bank), ARENA_CSS);
-}
-
 /* 练习页脚本：纯前端判分。
-   同一页挂两个题库（40 题真题诊断 + 100 题语法闯关），
+   同一页挂两个题库（40 题真题诊断 + 100 题语法复习卷），
    差异全部从 bank 读，脚本里不写死字母表、族数、存储键。
    设计取舍：
      · 不做倒计时、不做连续答对特效 —— 诊断要的是「暴露弱项」，不是刷分数。
@@ -2812,7 +2821,7 @@ function buildHistory() {
       <h1 style="font-size:clamp(25px,3vw,34px)">看的是「同一处第二次还错不错」</h1>
       <p class="lede">
         两个题库分开记账：真题 ${SINGLE_STATS.total} 题（${SINGLE_STATS.famCount} 族）
-        与语法闯关 ${GRAM100_STATS.total} 题（${GRAM100_STATS.famCount} 区）。
+        与语法复习卷 ${GRAM100_STATS.total} 题（${GRAM100_STATS.famCount} 类）。
         每练一轮累加一次——这里看的是<b>累计</b>，不是最后一轮。
       </p>
     </div>
@@ -2829,7 +2838,7 @@ ${section('真题', '真题各族的累计正确率', `四套真题 ${SINGLE_STA
 <div class="card" id="hx-card"><div id="hx-body"><p style="color:var(--text-3);font-size:13.5px">读取中…</p></div></div>
 `, 'cumulative')}
 
-${section('练习卷', '语法闯关各区的累计正确率', `语法闯关 ${GRAM100_STATS.total} 题 · 跨轮累加`, `
+${section('练习卷', '语法复习卷各类的累计正确率', `练习卷 ${GRAM100_STATS.total} 题 · 跨轮累加`, `
 <div class="card" id="hx-g100-card"><div id="hx-g100-body"><p style="color:var(--text-3);font-size:13.5px">读取中…</p></div></div>
 `)}
 
@@ -2838,7 +2847,7 @@ ${section('逐轮', '每一轮做了什么', '两个题库合在一张表，最�
 `)}
 `;
   return page('history.html', `学情数据 · ${SITE.short}`,
-    `真题 ${SINGLE_STATS.famCount} 族与语法闯关 ${GRAM100_STATS.famCount} 区累计正确率、逐轮记录，数据存在本机浏览器。`,
+    `真题 ${SINGLE_STATS.famCount} 族与语法复习卷 ${GRAM100_STATS.famCount} 类累计正确率、逐轮记录，数据存在本机浏览器。`,
     body + historyScript());
 }
 
@@ -2935,7 +2944,7 @@ function historyScript() {
     '做完回到这里就能看到各族累计正确率。</p>');
   renderBlock(g100El, storeG100, NAMES_G100, '类',
     '<p style="color:var(--text-2);font-size:13.8px;line-height:1.75">还没有练习卷记录。' +
-    '<a href="practice-grammar.html" style="color:var(--accent);font-weight:650">去语法闯关挑一个语法区</a>，' +
+    '<a href="practice-grammar.html" style="color:var(--accent);font-weight:650">去语法复习卷挑一类练</a>，' +
     '做完回到这里就能看到各类累计正确率。</p>');
 
   /* 逐轮：两份合并展示（每一轮只属于一个题库，合并是安全的；累计正确率才不能合并） */
