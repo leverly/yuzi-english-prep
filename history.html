@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>学情数据 · 西城初一英语</title>
-<meta name="description" content="单选 10 族累计正确率与逐轮记录，数据存在本机浏览器。">
+<meta name="description" content="真题 10 族与语法复习卷 12 类累计正确率、逐轮记录，数据存在本机浏览器。">
 <style>
 :root{
   --r:16px; --r-sm:10px; --r-lg:22px; --r-pill:999px;
@@ -580,27 +580,28 @@ footer b{color:var(--text-2)}
   <div class="hero-stack">
     <div>
       <div class="hero-badge"><span class="dot-live"></span>练习记录 · 存在这台设备</div>
-      <h1 style="font-size:clamp(25px,3vw,34px)">看的是「同一族第二次还错不错」</h1>
+      <h1 style="font-size:clamp(25px,3vw,34px)">看的是「同一处第二次还错不错」</h1>
       <p class="lede">
-        单选题库 40 题、10 个语法族。每练一轮，
-        族级正确率就累加一次——这里看的是<b>累计</b>，不是最后一轮。
+        两个题库分开记账：真题 40 题（10 族）
+        与语法复习卷 100 题（12 类）。
+        每练一轮累加一次——这里看的是<b>累计</b>，不是最后一轮。
       </p>
     </div>
   </div>
 </section>
 
 <div class="note warn">
-  <b>这里是累计口径，练习页是单轮口径。</b>
-  练习页只报「这一轮」对了几题；同一族的跨轮累计只在本页出现。
-  两者混在一页，会出现「刚做完一轮 17/17，学情却显示 62%」这种自相矛盾的画面。
+  <b>两块不能相加。</b>真题族按卷面考法分 10 族，练习卷按语法点分 12 类，
+  两套分类不是一回事（练习卷含情态动词、名词与冠词、动词搭配、词汇辨析这些真题单选里少见的类）。
+  把两块并成一个正确率，等于把两种尺子量出的长度相加。
 </div>
 
 
 <section class="section" id="cumulative">
   <div class="section-head"><div class="section-head-left">
-    <span class="kicker">累计</span>
-    <h2>各族累计正确率</h2>
-    <span class="sub">跨轮累加，样本越多越可信</span>
+    <span class="kicker">真题</span>
+    <h2>真题各族的累计正确率</h2>
+    <span class="sub">四套真题 40 题 · 跨轮累加</span>
   </div></div>
   
 <div class="card" id="hx-card"><div id="hx-body"><p style="color:var(--text-3);font-size:13.5px">读取中…</p></div></div>
@@ -610,9 +611,21 @@ footer b{color:var(--text-2)}
 
 <section class="section">
   <div class="section-head"><div class="section-head-left">
+    <span class="kicker">练习卷</span>
+    <h2>语法复习卷各类的累计正确率</h2>
+    <span class="sub">练习卷 100 题 · 跨轮累加</span>
+  </div></div>
+  
+<div class="card" id="hx-g100-card"><div id="hx-g100-body"><p style="color:var(--text-3);font-size:13.5px">读取中…</p></div></div>
+
+</section>
+
+
+<section class="section">
+  <div class="section-head"><div class="section-head-left">
     <span class="kicker">逐轮</span>
     <h2>每一轮做了什么</h2>
-    <span class="sub">最近 12 轮，新的在前</span>
+    <span class="sub">两个题库合在一张表，最近 12 轮，新的在前</span>
   </div></div>
   
 <div class="card" id="hx-rounds"><p style="color:var(--text-3);font-size:13.5px">读取中…</p></div>
@@ -621,90 +634,107 @@ footer b{color:var(--text-2)}
 
 <script>
 (function(){
-  var LS = 'yq-single-v1';
-  var bodyEl = document.getElementById('hx-body');
+  var LS_REAL = 'yq-single-v1';
+  var LS_G100 = 'yq-gram100-v1';
+  var realEl = document.getElementById('hx-body');
+  var g100El = document.getElementById('hx-g100-body');
   var roundEl = document.getElementById('hx-rounds');
-  if (!bodyEl) return;
-
-  var store = null;
-  try { store = JSON.parse(localStorage.getItem(LS)); } catch(e){}
+  if (!realEl) return;
 
   function esc(s){
     return String(s).replace(/[&<>"']/g, function(c){
       return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
     });
   }
-
-  if (!store || !store.fam || !Object.keys(store.fam).length) {
-    bodyEl.innerHTML = '<p style="color:var(--text-2);font-size:13.8px;line-height:1.75">' +
-      '还没有练习记录。<a href="practice.html" style="color:var(--accent);font-weight:650">先做一轮诊断</a>，' +
-      '做完回到这里就能看到各族累计正确率。</p>';
-    roundEl.innerHTML = '<p style="color:var(--text-3);font-size:13.5px">暂无记录。</p>';
-    return;
+  function read(key){
+    try { return JSON.parse(localStorage.getItem(key)) || null; } catch(e){ return null; }
   }
 
-  /* 族名映射：从 practice.html 内嵌题库取，避免两处硬编码族名 */
-  var NAMES = {"f-tense":"时态与动词形式","f-pron":"代词","f-agree":"主谓一致","f-whq":"疑问句","f-prep":"介词","f-therebe":"there be 句型","f-conj":"连词与逻辑","f-comm":"情景交际","f-neg":"否定句","f-adjadv":"形容词副词辨析"};
+  /* 一块累计的通用渲染：unit 是「族」或「类」，用于措辞 */
+  function renderBlock(el, store, NAMES, unit, emptyHTML){
+    if (!store || !store.fam || !Object.keys(store.fam).length) {
+      el.innerHTML = emptyHTML;
+      return;
+    }
+    var rows = Object.keys(store.fam).map(function(id){
+      var v = store.fam[id];
+      return { id: id, name: NAMES[id] || id, total: v.total, ok: v.ok, rate: v.total ? v.ok / v.total : 0 };
+    }).sort(function(a, b){ return a.rate - b.rate || b.total - a.total; });
 
-  var rows = Object.keys(store.fam).map(function(id){
-    var v = store.fam[id];
-    return { id: id, name: NAMES[id] || id, total: v.total, ok: v.ok, rate: v.total ? v.ok / v.total : 0 };
-  }).sort(function(a, b){ return a.rate - b.rate || b.total - a.total; });
+    var totN = rows.reduce(function(a, r){ return a + r.total; }, 0);
+    var okN = rows.reduce(function(a, r){ return a + r.ok; }, 0);
+    var reliable = rows.filter(function(r){ return r.total >= 2; });
+    var minRate = reliable.length ? reliable[0].rate : 0;
+    var weakestGroup = reliable.filter(function(r){ return r.rate === minRate; });
+    var weakestNames = weakestGroup.map(function(r){ return esc(r.name); });
+    var weakestText = !reliable.length
+      ? '各' + unit + '累计样本都还不足 2 题，暂时判不出最弱' + unit + '——小' + unit + '一轮只有 1 题，错 1 题就是 0%，据此下结论会误伤。'
+      : minRate === 1
+        ? '累计各' + unit + '全对，没有弱' + unit + '。'
+        : (weakestGroup.length > 1
+          ? '累计并列最弱的 ' + weakestGroup.length + ' 个' + unit + '：<b style="color:var(--rose)">' +
+            weakestNames.join('、') + '</b>（各 ' + weakestGroup[0].ok + '/' + weakestGroup[0].total + '）。'
+          : '累计最弱的' + unit + '是 <b style="color:var(--rose)">' + weakestNames[0] + '</b>（' +
+            weakestGroup[0].ok + '/' + weakestGroup[0].total + '）。');
 
-  var totN = rows.reduce(function(a, r){ return a + r.total; }, 0);
-  var okN = rows.reduce(function(a, r){ return a + r.ok; }, 0);
-  // 样本 >=2 的族才纳入「最弱」判定
-  var reliable = rows.filter(function(r){ return r.total >= 2; });
-  // 并列必须认：rows 已按正确率升序，若头几名正确率相同，只能报「并列最弱 N 族」，
-  // 不能只取第一个说「最弱的是它」——那是排序产物，不是结论（一轮全错时 10 族会全并列）。
-  var minRate = reliable.length ? reliable[0].rate : 0;
-  var weakestGroup = reliable.filter(function(r){ return r.rate === minRate; });
-  var weakestNames = weakestGroup.map(function(r){ return esc(r.name); });
-  var weakestText = !reliable.length
-    ? '各族累计样本都还不足 2 题，暂时判不出最弱族——小族一轮只有 1 题，错 1 题就是 0%，据此下结论会误伤。'
-    : minRate === 1
-      ? '累计各族全对，没有弱族。'
-      : (weakestGroup.length > 1
-        ? '累计并列最弱的 ' + weakestGroup.length + ' 个族：<b style="color:var(--rose)">' +
-          weakestNames.join('、') + '</b>（各 ' + weakestGroup[0].ok + '/' + weakestGroup[0].total + '）。'
-        : '累计最弱的族是 <b style="color:var(--rose)">' + weakestNames[0] + '</b>（' +
-          weakestGroup[0].ok + '/' + weakestGroup[0].total + '）。');
+    var head = '<div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px">' +
+      '<span style="font-size:38px;font-weight:800;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums">' +
+        okN + '<small style="font-size:16px;font-weight:650;color:var(--text-3);margin-left:2px">/' + totN + '</small></span>' +
+      '<span style="font-size:13.4px;color:var(--text-2)">累计答对（' + (store.rounds ? store.rounds.length : 0) + ' 轮）</span>' +
+      '</div>' +
+      '<div style="font-size:13px;color:var(--text-3);line-height:1.7;margin-bottom:18px">' + weakestText + '</div>';
 
-  var head = '<div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px">' +
-    '<span style="font-size:38px;font-weight:800;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums">' +
-      okN + '<small style="font-size:16px;font-weight:650;color:var(--text-3);margin-left:2px">/' + totN + '</small></span>' +
-    '<span style="font-size:13.4px;color:var(--text-2)">累计答对（' + (store.rounds ? store.rounds.length : 0) + ' 轮）</span>' +
-    '</div>' +
-    '<div style="font-size:13px;color:var(--text-3);line-height:1.7;margin-bottom:18px">' + weakestText + '</div>';
+    var rowsHTML = rows.map(function(r){
+      var cls = r.rate === 1 ? 'ok' : r.rate >= 0.5 ? 'mid' : 'no';
+      var note = r.total < 2 ? '<span style="font-size:11.6px;color:var(--text-3);white-space:nowrap">样本少</span>'
+        : (r.rate === 1 ? '<span style="font-size:11.6px;color:var(--ok);white-space:nowrap">稳</span>'
+        : r.rate >= 0.5 ? '<span style="font-size:11.6px;color:var(--gold);white-space:nowrap">不稳</span>'
+        : '<span style="font-size:11.6px;color:var(--rose);white-space:nowrap">弱</span>');
+      return '<div class="qz-fam">' +
+        '<span class="qz-fam-n">' + esc(r.name) + '</span>' +
+        '<span class="qz-fam-bar"><i class="' + cls + '" style="width:' + Math.round(r.rate * 100) + '%"></i></span>' +
+        '<span class="qz-fam-s">' + r.ok + '/' + r.total + '</span>' + note +
+        '</div>';
+    }).join('');
 
-  var rowsHTML = rows.map(function(r){
-    var cls = r.rate === 1 ? 'ok' : r.rate >= 0.5 ? 'mid' : 'no';
-    var note = r.total < 2 ? '<span style="font-size:11.6px;color:var(--text-3);white-space:nowrap">样本少</span>'
-      : (r.rate === 1 ? '<span style="font-size:11.6px;color:var(--ok);white-space:nowrap">稳</span>'
-      : r.rate >= 0.5 ? '<span style="font-size:11.6px;color:var(--gold);white-space:nowrap">不稳</span>'
-      : '<span style="font-size:11.6px;color:var(--rose);white-space:nowrap">弱</span>');
-    return '<div class="qz-fam">' +
-      '<span class="qz-fam-n">' + esc(r.name) + '</span>' +
-      '<span class="qz-fam-bar"><i class="' + cls + '" style="width:' + Math.round(r.rate * 100) + '%"></i></span>' +
-      '<span class="qz-fam-s">' + r.ok + '/' + r.total + '</span>' + note +
-      '</div>';
-  }).join('');
+    el.innerHTML = head + rowsHTML +
+      '<div style="margin-top:14px;padding-top:13px;border-top:1px solid var(--border);font-size:12.2px;color:var(--text-3);line-height:1.7">' +
+      '样本少于 2 题的' + unit + '标「样本少」，不参与最弱' + unit + '判定。想让它进判定，去练习页把这一' + unit + '补练一轮。</div>';
+  }
 
-  bodyEl.innerHTML = head + rowsHTML +
-    '<div style="margin-top:14px;padding-top:13px;border-top:1px solid var(--border);font-size:12.2px;color:var(--text-3);line-height:1.7">' +
-    '样本少于 2 题的族标「样本少」，不参与最弱族判定。想让它进判定，去练习页把这一族补练一轮。</div>';
+  /* 族/类名映射：从两个题库的数据模块取，避免两处硬编码 */
+  var NAMES_REAL = {"f-tense":"时态与动词形式","f-pron":"代词","f-agree":"主谓一致","f-whq":"疑问句","f-prep":"介词","f-therebe":"there be 句型","f-conj":"连词与逻辑","f-comm":"情景交际","f-neg":"否定句","f-adjadv":"形容词副词辨析"};
+  var NAMES_G100 = {"f-pron":"代词","f-agree":"主谓一致","f-whq":"疑问句","f-prep":"介词","f-conj":"连词与逻辑","f-noun":"名词与冠词","f-modal":"情态动词","f-verb":"动词搭配","f-therebe":"there be 句型","f-comm":"情景交际","f-tense":"时态与动词形式","f-word":"词汇辨析"};
 
-  // 逐轮
-  var rounds = (store.rounds || []).slice(-12).reverse();
+  var storeReal = read(LS_REAL);
+  var storeG100 = read(LS_G100);
+
+  renderBlock(realEl, storeReal, NAMES_REAL, '族',
+    '<p style="color:var(--text-2);font-size:13.8px;line-height:1.75">还没有真题诊断记录。' +
+    '<a href="practice.html" style="color:var(--accent);font-weight:650">先做一轮真题诊断</a>，' +
+    '做完回到这里就能看到各族累计正确率。</p>');
+  renderBlock(g100El, storeG100, NAMES_G100, '类',
+    '<p style="color:var(--text-2);font-size:13.8px;line-height:1.75">还没有练习卷记录。' +
+    '<a href="practice-grammar.html" style="color:var(--accent);font-weight:650">去语法复习卷挑一类练</a>，' +
+    '做完回到这里就能看到各类累计正确率。</p>');
+
+  /* 逐轮：两份合并展示（每一轮只属于一个题库，合并是安全的；累计正确率才不能合并） */
+  var rounds = [];
+  if (storeReal && storeReal.rounds) storeReal.rounds.forEach(function(r){ rounds.push({ src: '真题', r: r }); });
+  if (storeG100 && storeG100.rounds) storeG100.rounds.forEach(function(r){ rounds.push({ src: '练习卷', r: r }); });
+  rounds.sort(function(a, b){ return b.r.at - a.r.at; });
+  rounds = rounds.slice(0, 12);
+
   roundEl.innerHTML = rounds.length
-    ? '<div class="tbl-wrap"><table><thead><tr><th>时间</th><th class="num">答对</th><th class="num">题数</th><th class="num">正确率</th></tr></thead><tbody>' +
-      rounds.map(function(r){
+    ? '<div class="tbl-wrap"><table><thead><tr><th>时间</th><th>题库</th><th class="num">答对</th><th class="num">题数</th><th class="num">正确率</th></tr></thead><tbody>' +
+      rounds.map(function(x){
+        var r = x.r;
         var d = new Date(r.at);
         var p = r.n ? Math.round((r.ok / r.n) * 100) : 0;
         return '<tr><td>' + d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' +
           String(d.getDate()).padStart(2,'0') + ' ' + String(d.getHours()).padStart(2,'0') + ':' +
-          String(d.getMinutes()).padStart(2,'0') + '</td><td class="num">' + r.ok +
-          '</td><td class="num">' + r.n + '</td><td class="num">' + p + '%</td></tr>';
+          String(d.getMinutes()).padStart(2,'0') + '</td><td>' + x.src +
+          '</td><td class="num">' + r.ok + '</td><td class="num">' + r.n + '</td><td class="num">' + p + '%</td></tr>';
       }).join('') + '</tbody></table></div>'
     : '<p style="color:var(--text-3);font-size:13.5px">暂无记录。</p>';
 })();
