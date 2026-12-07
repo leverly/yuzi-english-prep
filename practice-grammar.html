@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>语法复习卷 · 西城初一英语</title>
-<meta name="description" content="语法复习 100 题练习卷，12 类语法点，4 选项，每题带解析。">
+<title>语法闯关 · 西城初一英语</title>
+<meta name="description" content="语法闯关：100 题练习卷拆成 12 个语法区，答对点亮、连击涨经验、答错不扣分，每题带解析。">
 <style>
 :root{
   --r:16px; --r-sm:10px; --r-lg:22px; --r-pill:999px;
@@ -562,6 +562,245 @@ footer b{color:var(--text-2)}
   .qz-bar-r{margin-left:0;justify-content:space-between}
   .qz-fam-bar{width:52px}
 }
+</style><style>
+
+/* ============================ 语法训练舱（100 题闯关） ============================ */
+/* 站点其余页面保持浅色；这里是一台深色机柜：把「练习」做成可操作的对象，
+   而不是再发一张白底题卡。token 全部以 --a- 开头，不污染全站。 */
+.arena{
+  scroll-margin-top:76px;   /* 站点顶栏 sticky，滚到机柜时别被它盖住 */
+  --a-bg:#080d1c; --a-bg-2:#0e1630; --a-panel:#141d38; --a-panel-2:#1a2444;
+  --a-line:rgba(148,163,184,.20); --a-line-2:rgba(148,163,184,.34);
+  --a-text:#e9eefc; --a-text-2:#aab8d8; --a-text-3:#7b8aae;
+  --a-cyan:#22d3ee; --a-violet:#a78bfa; --a-lime:#a3e635;
+  --a-amber:#fbbf24; --a-rose:#fb7185; --a-ok:#34d399;
+  background:
+    radial-gradient(120% 80% at 50% -18%,#1b2a5e 0%,rgba(11,17,38,0) 62%),
+    linear-gradient(180deg,#0a1024 0%,var(--a-bg) 100%);
+  border:1px solid rgba(120,145,225,.26);
+  border-radius:22px; overflow:hidden; color:var(--a-text);
+  box-shadow:0 28px 64px -28px rgba(8,13,28,.62), inset 0 1px 0 rgba(255,255,255,.06);
+  margin:26px 0 8px;
+}
+.arena-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;
+  border-bottom:1px solid var(--a-line);
+  background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,0))}
+.arena-brand{display:flex;align-items:baseline;gap:9px;font-size:13.4px;font-weight:700;letter-spacing:.02em}
+.arena-brand small{font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.14em;color:var(--a-text-3)}
+.ab-dot{width:7px;height:7px;border-radius:50%;background:var(--a-cyan);align-self:center;
+  box-shadow:0 0 10px var(--a-cyan);animation:abPulse 2.6s ease-in-out infinite}
+@keyframes abPulse{0%,100%{opacity:1}50%{opacity:.3}}
+.arena-snd{width:34px;height:34px;border-radius:9px;border:1px solid var(--a-line-2);background:rgba(255,255,255,.04);
+  color:var(--a-text-2);font-size:14px;cursor:pointer;display:grid;place-items:center;transition:.15s var(--ease)}
+.arena-snd:hover{color:var(--a-text);border-color:var(--a-cyan)}
+.arena-snd[aria-pressed="false"]{opacity:.42;text-decoration:line-through}
+
+.arena-hud{display:flex;align-items:center;gap:18px;padding:14px 18px;flex-wrap:wrap;
+  border-bottom:1px solid var(--a-line);background:rgba(6,10,24,.55)}
+.hud-rank{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+.hr-ico{width:34px;height:34px;flex:none;border-radius:10px;display:grid;place-items:center;font-size:16px;
+  color:#08111f;background:linear-gradient(140deg,var(--a-cyan),var(--a-violet));
+  box-shadow:0 0 18px -4px rgba(34,211,238,.7)}
+.hr-main{display:flex;flex-direction:column;min-width:0;line-height:1.35}
+.hr-main b{font-size:14px;font-weight:750;letter-spacing:.01em}
+.hr-main small{font-size:11.6px;color:var(--a-text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hr-main small b{font-size:11.6px;color:var(--a-amber);font-weight:750}
+.hud-meter{flex:0 0 min(300px,46%);min-width:170px}
+.hm-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;
+  font-size:11.6px;color:var(--a-text-3);margin-bottom:6px;font-variant-numeric:tabular-nums}
+.hm-top b{font-size:14px;color:var(--a-text);font-weight:780}
+.hm-bar{height:7px;border-radius:4px;background:rgba(148,163,184,.16);overflow:hidden}
+.hm-bar i{display:block;height:100%;border-radius:4px;
+  background:linear-gradient(90deg,var(--a-cyan),var(--a-violet));
+  box-shadow:0 0 12px -2px rgba(34,211,238,.8);transition:width .5s var(--ease)}
+
+.arena-stage{padding:20px 18px 22px}
+
+/* ---------- 地图 ---------- */
+.map-head{margin-bottom:14px}
+.map-title{font-size:15.5px;font-weight:760;letter-spacing:-.01em}
+.map-sub{font-size:12.4px;color:var(--a-text-3);line-height:1.65;margin-top:3px}
+.zone-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(206px,1fr));gap:9px}
+.zone{display:flex;flex-direction:column;gap:7px;padding:13px 14px;text-align:left;
+  border:1px solid var(--a-line);border-radius:13px;background:linear-gradient(165deg,var(--a-panel),rgba(20,29,56,.55));
+  color:var(--a-text);font-family:inherit;cursor:pointer;transition:.16s var(--ease)}
+.zone:hover{border-color:rgba(34,211,238,.55);transform:translateY(-1px);
+  box-shadow:0 12px 26px -14px rgba(34,211,238,.5)}
+.zone:active{transform:translateY(0) scale(.994)}
+.zone-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.zone-top b{font-size:13.6px;font-weight:720}
+.zone-n{font-family:var(--mono);font-size:11.4px;color:var(--a-text-3);font-variant-numeric:tabular-nums}
+.zone-ok{font-style:normal;font-size:10.6px;font-weight:700;letter-spacing:.04em;color:#08111f;
+  background:var(--a-lime);border-radius:999px;padding:1px 7px}
+.zone-lock{font-style:normal;font-size:10.6px;color:var(--a-text-3);border:1px solid var(--a-line-2);
+  border-radius:999px;padding:1px 7px}
+.zone-note{font-size:11.2px;color:var(--a-text-3);line-height:1.55;min-height:2.4em;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.zone-bar{height:4px;border-radius:3px;background:rgba(148,163,184,.18);overflow:hidden;margin-top:1px}
+.zone-bar i{display:block;height:100%;border-radius:3px;background:var(--a-cyan);
+  box-shadow:0 0 8px -2px var(--a-cyan);transition:width .45s var(--ease)}
+.zone.full{border-color:rgba(163,230,53,.42)}
+.zone.full .zone-bar i{background:var(--a-lime);box-shadow:0 0 8px -2px var(--a-lime)}
+.zone.boss{grid-column:1/-1;border-style:dashed;border-color:rgba(167,139,250,.42);
+  background:linear-gradient(120deg,rgba(167,139,250,.10),rgba(34,211,238,.06))}
+.zone.boss .zone-note{min-height:0;-webkit-line-clamp:none}
+.zone.boss .zone-bar i{background:linear-gradient(90deg,var(--a-violet),var(--a-cyan))}
+.zone.locked{cursor:not-allowed;opacity:.62}
+.zone.locked:hover{transform:none;box-shadow:none;border-color:rgba(167,139,250,.42)}
+.map-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px;
+  padding-top:13px;border-top:1px solid var(--a-line)}
+.map-note{font-size:11.4px;color:var(--a-text-3)}
+.map-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+.abtn{border:1px solid var(--a-line-2);background:rgba(255,255,255,.05);color:var(--a-text);
+  border-radius:10px;padding:9px 15px;font-family:inherit;font-size:12.8px;font-weight:650;
+  cursor:pointer;transition:.15s var(--ease);min-height:40px}
+.abtn:hover{border-color:var(--a-cyan);color:#fff;background:rgba(34,211,238,.12)}
+.abtn.primary{background:linear-gradient(135deg,var(--a-cyan),var(--a-violet));color:#08111f;border-color:transparent;
+  font-weight:780;box-shadow:0 10px 24px -12px rgba(34,211,238,.85)}
+.abtn.primary:hover{filter:brightness(1.06);color:#08111f}
+.abtn.ghost{color:var(--a-text-3);border-color:var(--a-line)}
+.abtn.ghost:hover{color:var(--a-rose);border-color:var(--a-rose);background:rgba(251,113,133,.1)}
+.abtn[disabled]{opacity:.45;cursor:not-allowed}
+
+/* ---------- 答题 ---------- */
+.run-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.run-zone{font-size:12.6px;font-weight:700;color:var(--a-cyan);letter-spacing:.02em}
+.run-dots{display:flex;gap:4px;flex:1;min-width:80px}
+.run-dot{height:5px;flex:1;border-radius:3px;background:rgba(148,163,184,.2);transition:.25s var(--ease)}
+.run-dot.on{background:var(--a-text-2)}
+.run-dot.ok{background:var(--a-ok);box-shadow:0 0 8px -2px var(--a-ok)}
+.run-dot.no{background:var(--a-rose)}
+.run-dot.retry{background:rgba(251,191,36,.35)}
+.run-count{font-family:var(--mono);font-size:11.4px;color:var(--a-text-3);font-variant-numeric:tabular-nums;white-space:nowrap}
+.combo{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:11.6px;font-weight:700;
+  color:var(--a-amber);border:1px solid rgba(251,191,36,.4);border-radius:999px;padding:2px 9px;
+  background:rgba(251,191,36,.1);white-space:nowrap}
+.combo.hot{color:#08111f;background:var(--a-amber);border-color:transparent;animation:comboPop .32s var(--ease)}
+@keyframes comboPop{0%{transform:scale(.86)}58%{transform:scale(1.12)}100%{transform:scale(1)}}
+.run-exit{margin-left:auto;background:none;border:none;color:var(--a-text-3);font-family:inherit;font-size:12px;
+  cursor:pointer;padding:4px 2px}
+.run-exit:hover{color:var(--a-rose)}
+
+.q-card{border:1px solid var(--a-line);border-radius:16px;padding:20px 20px 18px;
+  background:linear-gradient(170deg,var(--a-panel-2),var(--a-panel) 62%)}
+.q-tag{display:inline-flex;align-items:center;gap:6px;font-size:11px;letter-spacing:.03em;
+  color:var(--a-text-3);margin-bottom:12px;flex-wrap:wrap}
+.q-tag i{font-style:normal;color:var(--a-cyan);border:1px solid rgba(34,211,238,.35);
+  border-radius:6px;padding:1px 7px;background:rgba(34,211,238,.08)}
+.q-stem{font-size:17.5px;line-height:1.9;font-weight:520;color:var(--a-text);margin-bottom:18px;
+  white-space:pre-line;letter-spacing:.002em}
+.q-stem u{text-decoration:none;border-bottom:2px solid var(--a-cyan);padding:0 24px;
+  box-shadow:0 2px 0 -1px rgba(34,211,238,.25)}
+.q-opts{display:flex;flex-direction:column;gap:9px}
+.q-opt{display:flex;align-items:flex-start;gap:12px;padding:13px 15px;width:100%;text-align:left;
+  border:1px solid var(--a-line-2);border-radius:11px;background:rgba(255,255,255,.035);
+  color:var(--a-text);font-family:inherit;font-size:15.2px;line-height:1.6;cursor:pointer;
+  transition:.14s var(--ease);min-height:48px}
+.q-opt:hover:not([disabled]){border-color:var(--a-cyan);background:rgba(34,211,238,.10);
+  box-shadow:0 0 0 1px rgba(34,211,238,.25), 0 10px 22px -16px var(--a-cyan)}
+.q-opt-k{flex:none;width:24px;height:24px;border-radius:7px;display:grid;place-items:center;
+  font-family:var(--mono);font-size:12.4px;font-weight:750;color:var(--a-text-2);
+  background:rgba(148,163,184,.16)}
+.q-opt[disabled]{cursor:default}
+.q-opt.right{border-color:var(--a-ok);background:rgba(52,211,153,.14)}
+.q-opt.right .q-opt-k{background:var(--a-ok);color:#06131a}
+.q-opt.wrong{border-color:var(--a-rose);background:rgba(251,113,133,.13)}
+.q-opt.wrong .q-opt-k{background:var(--a-rose);color:#1a0710}
+.q-opt .q-mark{margin-left:auto;font-size:13px;font-weight:800;flex:none;line-height:1.6}
+.q-opt.right .q-mark{color:var(--a-ok)}
+.q-opt.wrong .q-mark{color:var(--a-rose)}
+.q-opt.shake{animation:qShake .34s var(--ease)}
+@keyframes qShake{0%,100%{transform:translateX(0)}18%{transform:translateX(-6px)}42%{transform:translateX(5px)}66%{transform:translateX(-3px)}84%{transform:translateX(2px)}}
+
+.q-fb{margin-top:16px;border-radius:12px;padding:14px 16px;font-size:13.6px;line-height:1.78;
+  border-left:3px solid var(--a-line-2);background:rgba(255,255,255,.04);animation:fbIn .24s var(--ease)}
+@keyframes fbIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.q-fb.ok{border-left-color:var(--a-ok);background:rgba(52,211,153,.09)}
+.q-fb.no{border-left-color:var(--a-rose);background:rgba(251,113,133,.09)}
+.q-fb-h{display:flex;align-items:center;gap:8px;font-weight:760;font-size:14px;margin-bottom:7px}
+.q-fb-h .mk{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11.5px;
+  color:#06131a;flex:none;font-weight:800}
+.q-fb.ok .mk{background:var(--a-ok)}
+.q-fb.no .mk{background:var(--a-rose);color:#1a0710}
+.q-fb b{font-weight:750;color:#fff}
+.q-exp{margin-top:9px;padding:10px 12px;border-radius:9px;background:rgba(8,13,28,.55);
+  border:1px solid var(--a-line);font-size:12.9px;line-height:1.72;color:var(--a-text-2)}
+.q-exp b{color:var(--a-cyan);font-weight:750;margin-right:6px}
+.q-src{font-size:11px;color:var(--a-text-3);margin-top:9px;padding-top:8px;border-top:1px dashed var(--a-line)}
+.q-bar{display:flex;align-items:center;gap:10px;margin-top:16px;flex-wrap:wrap}
+.q-bar-note{font-size:11.4px;color:var(--a-text-3);flex:1;min-width:120px}
+.q-bar .abtn{margin-left:auto}
+
+/* 星芒：答对时从选项边缘散出，纯 CSS 粒子 */
+.burst{position:absolute;left:50%;top:50%;pointer-events:none;width:0;height:0}
+.burst i{position:absolute;left:0;top:0;width:5px;height:5px;border-radius:50%;
+  background:var(--a-ok);box-shadow:0 0 8px var(--a-ok);
+  animation:burstOut .62s var(--ease) forwards}
+@keyframes burstOut{
+  0%{transform:translate(0,0) scale(1);opacity:1}
+  100%{transform:translate(var(--bx),var(--by)) scale(.2);opacity:0}
+}
+.q-opt{position:relative}
+
+/* ---------- 结算 ---------- */
+.end-hero{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;padding-bottom:14px;
+  border-bottom:1px solid var(--a-line);margin-bottom:14px}
+.end-n{font-size:46px;font-weight:820;letter-spacing:-.045em;line-height:.95;font-variant-numeric:tabular-nums;
+  background:linear-gradient(120deg,var(--a-cyan),var(--a-violet));-webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent}
+.end-n small{font-size:18px;font-weight:700;-webkit-text-fill-color:var(--a-text-3)}
+.end-side{display:flex;flex-direction:column;gap:5px;padding-bottom:4px}
+.end-t{font-size:13px;font-weight:700}
+.end-s{font-size:12px;color:var(--a-text-3);line-height:1.6}
+.end-chips{display:flex;flex-wrap:wrap;gap:5px;margin:2px 0 14px}
+.chip{font-family:var(--mono);font-size:11px;padding:2px 7px;border-radius:6px;
+  border:1px solid var(--a-line-2);color:var(--a-text-3)}
+.chip.ok{color:var(--a-ok);border-color:rgba(52,211,153,.4)}
+.chip.no{color:var(--a-rose);border-color:rgba(251,113,133,.4)}
+.chip.fix{color:var(--a-amber);border-color:rgba(251,191,36,.42)}
+.end-sec-t{font-size:12.4px;font-weight:700;color:var(--a-text-2);margin:14px 0 8px;letter-spacing:.02em}
+.wrong-item{border:1px solid var(--a-line);border-radius:11px;padding:12px 14px;margin-bottom:8px;
+  background:rgba(255,255,255,.03);font-size:13px;line-height:1.72}
+.wrong-item .wi-h{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:6px;
+  font-size:11.4px;color:var(--a-text-3)}
+.wrong-item .wi-h b{font-size:12.4px;color:var(--a-text)}
+.wrong-item .wi-pick{color:var(--a-rose);font-weight:700}
+.wrong-item .wi-key{color:var(--a-ok);font-weight:700}
+.wrong-item.fixed{border-color:rgba(251,191,36,.34);background:rgba(251,191,36,.055)}
+.wrong-item .wi-fix{font-size:10.6px;font-weight:750;color:#1a1206;background:var(--a-amber);
+  border-radius:999px;padding:1px 7px}
+.end-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid var(--a-line)}
+
+.arena-foot{padding:0 18px 16px;font-size:11.2px;color:var(--a-text-3);line-height:1.7}
+.arena-foot b{color:var(--a-text-2);font-weight:650}
+
+.q-retry{display:inline-flex;align-items:center;gap:6px;font-size:11.4px;font-weight:650;
+  color:var(--a-amber);border:1px solid rgba(251,191,36,.42);border-radius:999px;
+  padding:2px 9px;margin-bottom:10px;background:rgba(251,191,36,.10)}
+
+@media (max-width:720px){
+  .arena{margin:18px 0 6px;border-radius:16px}
+  .arena-hud{padding:12px 14px;gap:12px}
+  .hud-meter{flex:1 1 100%;min-width:0}
+  .arena-stage{padding:16px 13px 18px}
+  .zone-grid{grid-template-columns:1fr 1fr;gap:7px}
+  .zone{padding:11px 11px}
+  .zone-top b{font-size:12.6px}
+  .zone-note{display:none}
+  .zone.boss .zone-note{display:-webkit-box;-webkit-line-clamp:3}
+  .q-card{padding:16px 15px}
+  .q-stem{font-size:15.6px}
+  .q-opt{font-size:14.4px;padding:12px 13px}
+  .end-n{font-size:38px}
+}
+@media (prefers-reduced-motion: reduce){
+  .ab-dot,.hm-bar i,.zone-bar i,.run-dot,.q-opt,.q-fb,.combo.hot{animation:none;transition:none}
+  .burst i{display:none}
+  .q-opt.shake{animation:none}
+  .zone:hover{transform:none}
+}
+
 </style>
 </head>
 <body>
@@ -576,402 +815,629 @@ footer b{color:var(--text-2)}
 </div></header>
 <main class="wrap">
 
-<p class="crumb"><a href="practice.html">备考诊断</a><span class="sep">/</span><b>语法复习卷</b></p>
+<p class="crumb"><a href="practice.html">备考诊断</a><span class="sep">/</span><b>语法闯关</b></p>
 <div class="subtabs sub">
-  <a href="practice.html" class="">真题诊断</a><a href="practice-grammar.html" class="on">语法复习卷</a>
+  <a href="practice.html" class="">真题诊断</a><a href="practice-grammar.html" class="on">语法闯关</a>
 </div>
 
-<section class="hero" style="padding-bottom:8px">
+<section class="hero" style="padding-bottom:4px">
   <div class="hero-stack">
     <div>
-      <div class="hero-badge"><span class="dot-live"></span>练习卷 · 100 题 · 12 类语法点</div>
-      <h1 style="font-size:clamp(25px,3vw,34px)">按语法点练，每题给解析</h1>
+      <div class="hero-badge"><span class="dot-live"></span>闯关模式 · 100 题 · 12 个语法区</div>
+      <h1 style="font-size:clamp(25px,3vw,34px)">把 100 个语法点，<br><span class="accent-word">一个一个点亮</span></h1>
       <p class="lede">
-        100 道单选覆盖全册 12 类语法点。选完立即判分，给出正确答案 + 解析；
-        选错还会指出你那一项错在哪。可挑一类练，也可整套连做。
+        12 个语法区，每局最多 6 题。答对点亮一个语法点，连击涨经验；
+        答错不扣分，那道题隔几题会回来找你一次。选项每局重排，记位置没用。
       </p>
     </div>
   </div>
 </section>
 
-<div class="note warn">
-  <b>这是练习卷，不是真题。</b>来自《初一英语·期末语法复习单选 100 题》，
-  覆盖全册重点、12 类语法点，比真题诊断更全更细。
-  原卷<b>只有答题卡、没有答案区</b>，所以下面的答案与解析是本站逐题推导的——发现疑问请以课本规则核对。
-  真题口径的分析与诊断在<a href="practice.html" style="color:var(--accent-soft-text,var(--accent));font-weight:650">真题诊断</a>页，两页不混算。
-</div>
-
-
-<section class="section" id="gram100">
-  <div class="section-head"><div class="section-head-left">
-    <span class="kicker">开始</span>
-    <h2>100 题</h2>
-    <span class="sub">按类练或整套连做，答完立即给解析</span>
-  </div></div>
-  
-<div class="card qz" id="g100-card">
-  <div class="qz-progress">
-    <div class="qz-dots" id="g100-dots"></div>
-    <span class="qz-count" id="g100-count"></span>
+<div class="arena">
+  <div class="arena-top">
+    <div class="arena-brand"><span class="ab-dot"></span>语法训练舱<small>GRAMMAR ARENA</small></div>
+    <button class="arena-snd" id="arena-snd" aria-pressed="true" aria-label="音效开关">♪</button>
   </div>
-  <div id="g100-body"></div>
+  <div class="arena-hud" id="arena-hud"></div>
+  <div class="arena-stage" id="g100-body"></div>
+  <div class="arena-foot">
+    规则只有三条：<b>答错不扣分</b> · <b>错题隔几题回来一次</b> · <b>没有倒计时</b>。
+    进度存在这台设备的浏览器里，换设备就从头点亮。
+  </div>
 </div>
-<div id="g100-result"></div>
 
-</section>
-
-
-<section class="section">
-  <div class="section-head"><div class="section-head-left">
-    <span class="kicker">分类与题量</span>
-    <h2>12 类 · 各几题</h2>
-    <span class="sub">分类按考法归并，不按题号</span>
-  </div></div>
-  
-<div class="tbl-wrap">
-<table>
-<thead><tr><th>语法类</th><th>考什么</th><th class="num">题数</th><th class="num">占比</th></tr></thead>
-<tbody>
-<tr>
-  <td><b>代词</b></td>
-  <td class="wrap-cell" style="font-size:12.6px;color:var(--text-2)">人称代词、物主代词、指示代词、不定代词</td>
-  <td class="num cell-hi">17</td>
-  <td class="num">17%</td>
-</tr><tr>
-  <td><b>主谓一致</b></td>
-  <td class="wrap-cell" style="font-size:12.6px;color:var(--text-2)">第三人称单数、复数主语、be 动词</td>
-  <td class="num cell-hi">15</td>
-  <td class="num">15%</td>
-</tr><tr>
-  <td><b>疑问句</b></td>
-  <td class="wrap-cell" style="font-size:12.6px;color:var(--text-2)">特殊疑问词选择 + 一般疑问句助动词</td>
-  <td class="num cell-hi">12</td>
-  <td class="num">12%</td>
-</tr><tr>
-  <td><b>介词</b></td>
-  <td class="wrap-cell" style="font-size:12.6px;color:var(--text-2)">时间介词 in/on/at、方位介词、固定搭配</td>
-  <td class="num cell-hi">11</td>
-  <td class="num">11%</td>
-</tr><tr>
-  <td><b>连词与逻辑</b></td>
-  <td class="wrap-cell" style="font-size:12.6px;color:var(--text-2)">but / so / or / because 判断前后句关系</td>
-  <td class="num cell-hi">10</td>
-  <td class="num">10%</td>
-</tr><tr>
-  <td><b>名词与冠词</b></td>
-  <td class="wrap-cell" style="font-size:12.6px;color:var(--text-2)">a/an/the、名词所有格、数词与数量表达</td>
-  <td class="num cell-hi">8</td>
-  <td class="num">8%</td>
-</tr><tr>
-  <td><b>情态动词</b></td>
-  <td class="wrap-cell" style="font-size:12.6px;color:var(--text-2)">can / must / need / should，提问与答语</td>
-  <td class="num cell-hi">6</td>
-  <td class="num">6%</td>
-</tr><tr>
-  <td><b>动词搭配</b></td>
-  <td class="wrap-cell" style="font-size:12.6px;color:var(--text-2)">decide to do / enjoy doing / let sb do / spend time doing</td>
-  <td class="num cell-hi">6</td>
-  <td class="num">6%</td>
-</tr><tr>
-  <td><b>there be 句型</b></td>
-  <td class="wrap-cell" style="font-size:12.6px;color:var(--text-2)">就近原则、单复数、否定与疑问</td>
-  <td class="num cell-hi">5</td>
-  <td class="num">5%</td>
-</tr><tr>
-  <td><b>情景交际</b></td>
-  <td class="wrap-cell" style="font-size:12.6px;color:var(--text-2)">答语得体性与提议回应</td>
-  <td class="num cell-hi">4</td>
-  <td class="num">4%</td>
-</tr><tr>
-  <td><b>时态与动词形式</b></td>
-  <td class="wrap-cell" style="font-size:12.6px;color:var(--text-2)">现在进行 / 一般现在 / 助动词后原形</td>
-  <td class="num cell-hi">3</td>
-  <td class="num">3%</td>
-</tr><tr>
-  <td><b>词汇辨析</b></td>
-  <td class="wrap-cell" style="font-size:12.6px;color:var(--text-2)">语境选词：notebook / lonely / nod</td>
-  <td class="num cell-hi">3</td>
-  <td class="num">3%</td>
-</tr>
-</tbody>
-<tfoot><tr><td>合计</td><td>—</td><td class="num">100</td><td class="num">100%</td></tr></tfoot>
-</table>
+<div class="note warn" style="margin-top:20px">
+  <b>这是练习卷，不是真题。</b>来自《初一英语·期末语法复习单选 100 题》，
+  原卷<b>只有答题卡、没有答案区</b>——所有答案与解析都是本站逐题推导的，
+  发现疑问请以课本规则核对。真题口径的分析与诊断在
+  <a href="practice.html" style="color:var(--accent-soft-text,var(--accent));font-weight:650">真题诊断</a>页。
 </div>
-<div class="note" style="margin-top:14px">
-  <b>分类口径与真题页的 10 族不同。</b>这里按「语法点」切成 12 类
+<div class="note" style="margin-top:10px">
+  <b>12 个语法区与真题页的 10 族不是同一把尺子。</b>这里按「语法点」切
   （含情态动词、名词与冠词、动词搭配、词汇辨析这些真题单选里少见的类），
-  所以两页的正确率不能相加，也不共用一份累计。
-  题量最多的类是代词（17 题，17%），
-  最少的类各有 3 题——小类错 1 题就是 0%，
-  看正确率时先看样本够不够。
+  所以两页的正确率不能相加，学情数据页也分两块展示。
+  本页的「点亮」是本机进度，不是卷面分数。
 </div>
-
-</section>
-
 <script>
 (function(){
-  var BANK = {"questions":[{"id":"g1","fam":"f-pron","famName":"代词","topic":"物主代词 his","stem":"— What's your father's favourite sport? — ______ favourite sport is swimming.","opts":["Your","His","Our","Her"],"key":1,"err":["Your 是「你的」，问句问的是爸爸，不是听话人",null,"Our 是「我们的」，爸爸一个人对不上 our","Her 指女性"],"exp":"问的是 father（爸爸）的运动，物主代词用 his；主语是第三人称单数男性。","no":1,"src":"练习卷第 1 题","note":"来源：语法复习 100 题 第 1 题（答案与解析为本站推导）"},{"id":"g2","fam":"f-prep","famName":"介词","topic":"钟点前用 at","stem":"Julie is from the UK. Her school day starts ______ 9:00 a.m.","opts":["in","on","at","of"],"key":2,"err":["in 接月份、年份、季节，或 in the morning / afternoon / evening","on 接具体某天（星期、日期），不接钟点",null,"of 表所属，不表时间点"],"exp":"具体钟点（9:00 a.m.）前用 at。","no":2,"src":"练习卷第 2 题","note":"来源：语法复习 100 题 第 2 题（答案与解析为本站推导）"},{"id":"g3","fam":"f-modal","famName":"情态动词","topic":"情态动词 Can 提问","stem":"— ______ your brother play the piano? —Yes, he can.","opts":["Can","Must","Need","Should"],"key":0,"err":[null,"Must 提问的答语应是 Yes, he must / No, he needn't","Need 提问的答语应是 Yes, he must / No, he needn't","Should 问的是「应该」，不是能力"],"exp":"答语 Yes, he can 说明问的是「会不会」，用 Can 提问。","no":3,"src":"练习卷第 3 题","note":"来源：语法复习 100 题 第 3 题（答案与解析为本站推导）"},{"id":"g4","fam":"f-whq","famName":"疑问句","topic":"频率 How often","stem":"— ______ do you tidy your room? —Once a week.","opts":["How long","How many","How much","How often"],"key":3,"err":["How long 问时长或长度","How many 问可数数量","How much 问价格或不可数数量",null],"exp":"答语 Once a week 是频率，问频率用 How often。","no":4,"src":"练习卷第 4 题","note":"来源：语法复习 100 题 第 4 题（答案与解析为本站推导）"},{"id":"g5","fam":"f-conj","famName":"连词与逻辑","topic":"转折连词 but","stem":"My room is small, ______ it is quiet and beautiful.","opts":["for","but","so","or"],"key":1,"err":["for 表原因，不表转折",null,"so 表结果，前后不是因果","or 表选择，两句不是二选一"],"exp":"前后两句是转折：房间小，但安静漂亮，用 but。","no":5,"src":"练习卷第 5 题","note":"来源：语法复习 100 题 第 5 题（答案与解析为本站推导）"},{"id":"g6","fam":"f-whq","famName":"疑问句","topic":"how to get to","stem":"—Excuse me, can you tell me ______ to get to the post office, please? —Of course. Walk up Kingswell Street and turn left onto Green Road.","opts":["where","when","how","why"],"key":2,"err":["where 问地点，后面不能接 to get to","when 问时间",null,"why 问原因，答语不是 because"],"exp":"答语给的是路线（walk up… turn left…），问方式用 how to get to。","no":6,"src":"练习卷第 6 题","note":"来源：语法复习 100 题 第 6 题（答案与解析为本站推导）"},{"id":"g7","fam":"f-therebe","famName":"there be 句型","topic":"there be 复数","stem":"— ______ there any places for sports in your neighbourhood? —Yes, there ______ .","opts":["Is; are","Are; are","Is; is","Are; is"],"key":1,"err":["第一空 Is 与复数 places 不一致",null,"两空都用 is，与复数 places 不一致","第二空 is 与复数答语不一致"],"exp":"places 是复数，问句用 Are there；答语 Yes, there are 与问句一致。","no":7,"src":"练习卷第 7 题","note":"来源：语法复习 100 题 第 7 题（答案与解析为本站推导）"},{"id":"g8","fam":"f-agree","famName":"主谓一致","topic":"have got 三单","stem":"—How many lessons ______ Tina ______ every day? —Six.","opts":["have; got","has; got","have; get","has; get"],"key":1,"err":["have 与三单主语 Tina 不一致",null,"get 不是 have got 的第二部分","has 对了，但第二部分应是 got"],"exp":"Tina 是第三人称单数，have got 要说成 has got。","no":8,"src":"练习卷第 8 题","note":"来源：语法复习 100 题 第 8 题（答案与解析为本站推导）"},{"id":"g9","fam":"f-tense","famName":"时态与动词形式","topic":"现在进行时","stem":"—What is Ben doing now? —He ______ for his dictionary.","opts":["is looking","looks","will look","looked"],"key":0,"err":[null,"looks 是一般现在时，不表示此刻正在做","will look 是将来时","looked 是过去时"],"exp":"now 和 What is Ben doing 都提示现在进行时，用 is looking。","no":9,"src":"练习卷第 9 题","note":"来源：语法复习 100 题 第 9 题（答案与解析为本站推导）"},{"id":"g10","fam":"f-agree","famName":"主谓一致","topic":"一般现在时三单","stem":"There is a new playing field near Chen Yan's living place and she often ______ tennis there with her friends.","opts":["is playing","will play","plays","played"],"key":2,"err":["is playing 是现在进行时，与 often 冲突","will play 是将来时",null,"played 是过去时"],"exp":"often 表经常，用一般现在时；主语 she 是三单，动词加 s。","no":10,"src":"练习卷第 10 题","note":"来源：语法复习 100 题 第 10 题（答案与解析为本站推导）"},{"id":"g11","fam":"f-whq","famName":"疑问句","topic":"Does 提问 + be 动词","stem":"— ______ Tom want to join the Ping-pong Club? —Yes. And he ______ an active student.","opts":["Does; doesn't","Does; isn't","Is; does","Does; is"],"key":3,"err":["第二空 doesn't 与后文 he is an active student 矛盾","第二空 isn't 把句子说成否定","第一空 Is 不能带实义动词 want",null],"exp":"第一空后有实义动词 want，一般疑问句用 Does；第二空 he 与 an active student 是系表结构，用 is。","no":11,"src":"练习卷第 11 题","note":"来源：语法复习 100 题 第 11 题（答案与解析为本站推导）"},{"id":"g12","fam":"f-comm","famName":"情景交际","topic":"答语回答职业","stem":"—What do you want to be in the future? —I hope ______ .","opts":["I can be a scientist","I'm crazy about reading","swimming is my favorite sport","I'm curious about making model planes"],"key":0,"err":[null,"I'm crazy about reading 答的是爱好，不是职业","swimming is my favorite sport 答的是运动","I'm curious about making model planes 答的是兴趣"],"exp":"问句问「将来想做什么」，答语要回答职业；I can be a scientist 正好回应。","no":12,"src":"练习卷第 12 题","note":"来源：语法复习 100 题 第 12 题（答案与解析为本站推导）"},{"id":"g13","fam":"f-pron","famName":"代词","topic":"物主代词 her","stem":"Miss Li teaches me English. With ______ help, I can have a talk in English now.","opts":["his","her","its","their"],"key":1,"err":["his 指男性",null,"its 指物","their 指复数"],"exp":"Miss Li 是女老师，with her help = 在她的帮助下。","no":13,"src":"练习卷第 13 题","note":"来源：语法复习 100 题 第 13 题（答案与解析为本站推导）"},{"id":"g14","fam":"f-noun","famName":"名词与冠词","topic":"不定冠词 + 定冠词","stem":"—Is there ______ trailer in front of the house? —Yes. ______ trailer is black.","opts":["a; A","an; An","a; The","an; The"],"key":2,"err":["第二空 A 不表特指","an 用于元音音素开头，trailer 不是",null,"第一空 an 用错，trailer 以 /t/ 开头"],"exp":"trailer 以辅音音素开头，第一次提到用 a；第二句再提到同一辆，用 The 特指。","no":14,"src":"练习卷第 14 题","note":"来源：语法复习 100 题 第 14 题（答案与解析为本站推导）"},{"id":"g15","fam":"f-noun","famName":"名词与冠词","topic":"复数所有格","stem":"After ______ rest, he is better today.","opts":["two days","two day's","two days'","two day"],"key":2,"err":["two days 缺所有格，不能直接修饰 rest","two day's 是单数所有格，与 two 不一致",null,"two day 单复数都不对"],"exp":"「两天的休息」用复数名词所有格 two days'（以 s 结尾只加撇号）。","no":15,"src":"练习卷第 15 题","note":"来源：语法复习 100 题 第 15 题（答案与解析为本站推导）"},{"id":"g16","fam":"f-noun","famName":"名词与冠词","topic":"共有所有格","stem":"This is ______ room. They get on well with each other.","opts":["Lucy and Lily","Lucy and Lily's","Lucy's and Lily's","Lucy's and Lily"],"key":1,"err":["缺所有格",null,"Lucy's and Lily's 表示各自拥有各自的房间","Lily 后缺所有格"],"exp":"两人共有一个房间（They get on well with each other），所有格只加在最后一个名字后。","no":16,"src":"练习卷第 16 题","note":"来源：语法复习 100 题 第 16 题（答案与解析为本站推导）"},{"id":"g17","fam":"f-noun","famName":"名词与冠词","topic":"Millions of","stem":"______ people come to visit this beautiful city every year.","opts":["Million of","Millions of","Two millions","Two million of"],"key":1,"err":["Million of 缺复数 s",null,"Two millions 有具体数字时 million 不加 s","Two million of 有具体数字时不加 of"],"exp":"表示「数百万的」用 Millions of + 复数名词；前面没有具体数字时 million 要加 s。","no":17,"src":"练习卷第 17 题","note":"来源：语法复习 100 题 第 17 题（答案与解析为本站推导）"},{"id":"g18","fam":"f-pron","famName":"代词","topic":"疑问句用 anything","stem":"—Did you buy ______ for your parents? —Yes, I bought two cups for them.","opts":["nothing","everything","anything","something"],"key":2,"err":["nothing 表否定，与答语「买了两个杯子」矛盾","everything 表全部，与只买两个杯子不符",null,"something 多用于肯定句，疑问句用 anything"],"exp":"疑问句里表示「任何东西」用 anything。","no":18,"src":"练习卷第 18 题","note":"来源：语法复习 100 题 第 18 题（答案与解析为本站推导）"},{"id":"g19","fam":"f-prep","famName":"介词","topic":"against the rules","stem":"It is ______ the school rules to run in the hallway.","opts":["against","for","at","in"],"key":0,"err":[null,"for 表支持","at 不构成这个搭配","in 不构成这个搭配"],"exp":"「违反校规」是 be against the school rules。","no":19,"src":"练习卷第 19 题","note":"来源：语法复习 100 题 第 19 题（答案与解析为本站推导）"},{"id":"g20","fam":"f-verb","famName":"动词搭配","topic":"It’s time to do","stem":"It's time ______ the guitar now.","opts":["play","to play","playing","plays"],"key":1,"err":["play 是原形，缺 to",null,"playing 不用于 It's time 句型","plays 是三单形式"],"exp":"It's time to do sth 是固定句型，用不定式。","no":20,"src":"练习卷第 20 题","note":"来源：语法复习 100 题 第 20 题（答案与解析为本站推导）"},{"id":"g21","fam":"f-prep","famName":"介词","topic":"absent from","stem":"Mr Wang was ill in hospital, so he was ______ the meeting.","opts":["strict with","different from","angry with","absent from"],"key":3,"err":["strict with 是「对某人严格」","different from 是「与……不同」","angry with 是「生某人的气」",null],"exp":"「缺席会议」是 be absent from the meeting。","no":21,"src":"练习卷第 21 题","note":"来源：语法复习 100 题 第 21 题（答案与解析为本站推导）"},{"id":"g22","fam":"f-conj","famName":"连词与逻辑","topic":"因果 so","stem":"Tim likes to help others, ______ we all enjoy being with him.","opts":["because","but","or","so"],"key":3,"err":["because 表原因，语序反了","but 表转折，两句不矛盾","or 表选择",null],"exp":"前句是原因（Tim 爱帮人），后句是结果（大家都喜欢和他在一起），用 so。","no":22,"src":"练习卷第 22 题","note":"来源：语法复习 100 题 第 22 题（答案与解析为本站推导）"},{"id":"g23","fam":"f-conj","famName":"连词与逻辑","topic":"否定句并列 or","stem":"—What does your mother look like? —She isn't heavy ______ thin. She is of medium build (中等身材).","opts":["so","or","but","and"],"key":1,"err":["so 表结果",null,"but 表转折","and 用于肯定句并列，否定句要用 or"],"exp":"否定句 isn't heavy 后面并列用 or：isn't heavy or thin = 既不胖也不瘦。","no":23,"src":"练习卷第 23 题","note":"来源：语法复习 100 题 第 23 题（答案与解析为本站推导）"},{"id":"g24","fam":"f-noun","famName":"名词与冠词","topic":"不定冠词 an","stem":"There is ______ apple and two pears on the table.","opts":["a","an","the","/"],"key":1,"err":["a 用于辅音音素开头",null,"the 表特指，这里第一次提到","/ 零冠词不能用于可数名词单数前"],"exp":"apple 以元音音素开头，用 an。","no":24,"src":"练习卷第 24 题","note":"来源：语法复习 100 题 第 24 题（答案与解析为本站推导）"},{"id":"g25","fam":"f-pron","famName":"代词","topic":"宾格 him","stem":"—Pan Zhanle won 2 gold medals (金牌) at the 2024 Paris Olympics. —I like ______ so much.","opts":["he","him","his","he's"],"key":1,"err":["he 是主格，不能作宾语",null,"his 是物主代词，后面要接名词","he's 是 he is 的缩写，不是代词"],"exp":"like 是及物动词，后面接宾格 him。","no":25,"src":"练习卷第 25 题","note":"来源：语法复习 100 题 第 25 题（答案与解析为本站推导）"},{"id":"g26","fam":"f-pron","famName":"代词","topic":"名词性物主代词 mine","stem":"—Is this your T-shirt? —No, ______ is on the chair.","opts":["myself","my","me","mine"],"key":3,"err":["myself 是反身代词，指自己","my 是形容词性物主代词，后面必须接名词","me 是宾格，不能作主语",null],"exp":"答语 No, ___ is on the chair 缺主语，用名词性物主代词 mine = my T-shirt。","no":26,"src":"练习卷第 26 题","note":"来源：语法复习 100 题 第 26 题（答案与解析为本站推导）"},{"id":"g27","fam":"f-therebe","famName":"there be 句型","topic":"there be 复数","stem":"There ______ some beautiful flowers on the teacher's desk.","opts":["is","has","are","have"],"key":2,"err":["is 用于单数","has 是实义动词，不能用于 there be 句型",null,"have 同上，there be 句型不用 have"],"exp":"flowers 是复数，there be 用 are。","no":27,"src":"练习卷第 27 题","note":"来源：语法复习 100 题 第 27 题（答案与解析为本站推导）"},{"id":"g28","fam":"f-conj","famName":"连词与逻辑","topic":"转折 but","stem":"I don't like running, ______ I like swimming.","opts":["and","but","or","so"],"key":1,"err":["and 表并列，与语义相反",null,"or 表选择","so 表结果"],"exp":"不喜欢跑步 vs 喜欢游泳，前后是转折，用 but。","no":28,"src":"练习卷第 28 题","note":"来源：语法复习 100 题 第 28 题（答案与解析为本站推导）"},{"id":"g29","fam":"f-noun","famName":"名词与冠词","topic":"名词作定语 + 所有格","stem":"We take a ______ photo together every Spring Festival. But ______ photo was different.","opts":["family's; this year's","family; this year's","family's; this year","family; this year"],"key":1,"err":["family's photo 是「某个家庭的照片」，不是全家福的固定说法",null,"第二空 this year 缺所有格","两空都不对：family 作定语不加 's，今年的照片要 this year's"],"exp":"「全家福」是 a family photo（family 作定语）；「今年的照片」用 this year's。","no":29,"src":"练习卷第 29 题","note":"来源：语法复习 100 题 第 29 题（答案与解析为本站推导）"},{"id":"g30","fam":"f-whq","famName":"疑问句","topic":"Where 问地点","stem":"— ______ is your office? —In New York City.","opts":["What","Who","Where","How"],"key":2,"err":["What 问「什么」","Who 问人",null,"How 问方式或状态"],"exp":"答语 In New York City 是地点，用 Where。","no":30,"src":"练习卷第 30 题","note":"来源：语法复习 100 题 第 30 题（答案与解析为本站推导）"},{"id":"g31","fam":"f-word","famName":"词汇辨析","topic":"词义 notebook","stem":"You need a ______ to write down the key points in class.","opts":["notebook","watch","map","picture"],"key":0,"err":[null,"watch 是手表，不能写字","map 是地图","picture 是图画"],"exp":"「记下重点」需要笔记本 notebook。","no":31,"src":"练习卷第 31 题","note":"来源：语法复习 100 题 第 31 题（答案与解析为本站推导）"},{"id":"g32","fam":"f-agree","famName":"主谓一致","topic":"三单 watches","stem":"Betty's mom often ______ a movie at the weekend.","opts":["watch","watching","watches","to watch"],"key":2,"err":["watch 没有变三单","watching 不能单独作谓语",null,"to watch 是不定式，不能单独作谓语"],"exp":"often 表经常，一般现在时；主语 Betty's mom 是三单，watch 加 es。","no":32,"src":"练习卷第 32 题","note":"来源：语法复习 100 题 第 32 题（答案与解析为本站推导）"},{"id":"g33","fam":"f-word","famName":"词汇辨析","topic":"词义 lonely","stem":"Alice feels ______ in her new school, so she decides to join some clubs to make new friends.","opts":["lucky","excited","interested","lonely"],"key":3,"err":["lucky 是「幸运的」","excited 是「兴奋的」","interested 是「感兴趣的」，后面接 in",null],"exp":"后文「决定参加社团交新朋友」说明她在新学校感到孤单，用 lonely。","no":33,"src":"练习卷第 33 题","note":"来源：语法复习 100 题 第 33 题（答案与解析为本站推导）"},{"id":"g34","fam":"f-word","famName":"词汇辨析","topic":"nod one’s head","stem":"People always ______ their heads to say \"hello\" when they meet in China.","opts":["tap","rush","nod","shake"],"key":2,"err":["tap 是「轻拍」","rush 是「冲」",null,"shake one's head 是「摇头」，表否定"],"exp":"「点头」打招呼是 nod one's head。","no":34,"src":"练习卷第 34 题","note":"来源：语法复习 100 题 第 34 题（答案与解析为本站推导）"},{"id":"g35","fam":"f-verb","famName":"动词搭配","topic":"decide to do","stem":"I decide ______ the photography club of our school.","opts":["to join","join","joining","to joining"],"key":0,"err":[null,"join 缺 to","joining 不用于 decide 后","to joining 混了不定式和动名词"],"exp":"decide to do sth 是固定搭配，用不定式。","no":35,"src":"练习卷第 35 题","note":"来源：语法复习 100 题 第 35 题（答案与解析为本站推导）"},{"id":"g36","fam":"f-pron","famName":"代词","topic":"物主代词 Her","stem":"The girl in a red dress is my little sister. ______ name is Jane.","opts":["She","Her","My","His"],"key":1,"err":["She 是主格，不能修饰名词",null,"My 指「我的」","His 指男性"],"exp":"空格后是 name，指前面 my little sister（女孩），用形容词性物主代词 Her。","no":36,"src":"练习卷第 36 题","note":"来源：语法复习 100 题 第 36 题（答案与解析为本站推导）"},{"id":"g37","fam":"f-prep","famName":"介词","topic":"钟点前用 at","stem":"In the UK, the school day starts ______ 8:30 in the morning.","opts":["on","in","at","of"],"key":2,"err":["on 接具体某天","in 接月份、年份、季节",null,"of 表所属"],"exp":"8:30 是具体钟点，用 at。","no":37,"src":"练习卷第 37 题","note":"来源：语法复习 100 题 第 37 题（答案与解析为本站推导）"},{"id":"g38","fam":"f-conj","famName":"连词与逻辑","topic":"转折 but","stem":"My bedroom is small ______ comfortable.","opts":["and","or","but","for"],"key":2,"err":["and 表并列，与转折语义不符","or 表选择",null,"for 表原因"],"exp":"「小」和「舒适」是转折关系，用 but。","no":38,"src":"练习卷第 38 题","note":"来源：语法复习 100 题 第 38 题（答案与解析为本站推导）"},{"id":"g39","fam":"f-whq","famName":"疑问句","topic":"Why 问原因","stem":"— ______ is Jan's house so special? —Because it looks like a football.","opts":["What","Where","How","Why"],"key":3,"err":["What 问「什么」","Where 问地点","How 问方式",null],"exp":"答语 Because… 说明问原因，用 Why。","no":39,"src":"练习卷第 39 题","note":"来源：语法复习 100 题 第 39 题（答案与解析为本站推导）"},{"id":"g40","fam":"f-modal","famName":"情态动词","topic":"Can 提问","stem":"— ______ Sue paint pictures well? —Yes, she can.","opts":["Is","Does","Can","Are"],"key":2,"err":["Is 后面不能直接跟实义动词 paint","Does 提问答语应是 Yes, she does",null,"Are 与单数主语 Sue 不一致"],"exp":"答语 Yes, she can 说明问能力，用 Can。","no":40,"src":"练习卷第 40 题","note":"来源：语法复习 100 题 第 40 题（答案与解析为本站推导）"},{"id":"g41","fam":"f-agree","famName":"主谓一致","topic":"do experiments 三单","stem":"Mike often ______ experiments in the science labs.","opts":["do","does","is","are"],"key":1,"err":["do 与三单主语不一致",null,"is 后面不能接名词 experiments","are 与单数主语不一致"],"exp":"do experiments 是固定搭配；Mike 是三单，用 does。","no":41,"src":"练习卷第 41 题","note":"来源：语法复习 100 题 第 41 题（答案与解析为本站推导）"},{"id":"g42","fam":"f-pron","famName":"代词","topic":"物主代词 his","stem":"—Dad's birthday is coming! What's ______ favourite food? —Noodles.","opts":["your","her","his","its"],"key":2,"err":["your 指听话人","her 指女性",null,"its 指物"],"exp":"Dad's birthday 指爸爸，用 his。","no":42,"src":"练习卷第 42 题","note":"来源：语法复习 100 题 第 42 题（答案与解析为本站推导）"},{"id":"g43","fam":"f-prep","famName":"介词","topic":"日期前用 on","stem":"—Hey, Fu Xing. When is the PLA Day? —It's ______ 1st August.","opts":["in","to","at","on"],"key":3,"err":["in 接月份、年份","to 不表时间","at 接钟点",null],"exp":"具体日期（1st August）前用 on。","no":43,"src":"练习卷第 43 题","note":"来源：语法复习 100 题 第 43 题（答案与解析为本站推导）"},{"id":"g44","fam":"f-whq","famName":"疑问句","topic":"How much 问价格","stem":"— ______ are these oranges, Peter? —Seven yuan a kilo.","opts":["How much","How old","How many","How long"],"key":0,"err":[null,"How old 问年龄","How many 问可数数量","How long 问时长"],"exp":"答语 Seven yuan a kilo 是价格，用 How much。","no":44,"src":"练习卷第 44 题","note":"来源：语法复习 100 题 第 44 题（答案与解析为本站推导）"},{"id":"g45","fam":"f-modal","famName":"情态动词","topic":"Can 问能力","stem":"— ______ you play basketball, Mike? —No. But I am good at football.","opts":["Can","Need","Should","Must"],"key":0,"err":[null,"Need 不用于问能力","Should 问「应该」","Must 问「必须」"],"exp":"问「会不会打篮球」是问能力，用 Can。","no":45,"src":"练习卷第 45 题","note":"来源：语法复习 100 题 第 45 题（答案与解析为本站推导）"},{"id":"g46","fam":"f-conj","famName":"连词与逻辑","topic":"转折 but","stem":"Sometimes it is difficult for me to remember all the information, ______ Miss Baker helps me.","opts":["if","because","or","but"],"key":3,"err":["if 表条件","because 表原因，前后不是因果","or 表选择",null],"exp":"「信息多记不住」和「Baker 老师帮我」是转折，用 but。","no":46,"src":"练习卷第 46 题","note":"来源：语法复习 100 题 第 46 题（答案与解析为本站推导）"},{"id":"g47","fam":"f-therebe","famName":"there be 句型","topic":"there be 就近原则","stem":"—How many classes are there this afternoon, Wang Ming? —There ______ one PE and two English classes.","opts":["are","is","have","has"],"key":1,"err":["are 与最近的主语 one PE 不一致",null,"have 不能用于 there be 句型","has 是实义动词，不能用于 there be"],"exp":"there be 就近原则：离 be 最近的是 one PE (class)，单数，用 is。","no":47,"src":"练习卷第 47 题","note":"来源：语法复习 100 题 第 47 题（答案与解析为本站推导）"},{"id":"g48","fam":"f-agree","famName":"主谓一致","topic":"三单 cleans","stem":"—Is your brother's room clean and tidy? —Sure! He ______ his room every day.","opts":["clean","cleans","cleaned","will clean"],"key":1,"err":["clean 没变三单",null,"cleaned 是过去时","will clean 是将来时"],"exp":"every day 表经常，一般现在时；主语 He 三单，clean 加 s。","no":48,"src":"练习卷第 48 题","note":"来源：语法复习 100 题 第 48 题（答案与解析为本站推导）"},{"id":"g49","fam":"f-verb","famName":"动词搭配","topic":"let sb do","stem":"—What is your music teacher like? —He is excellent. He lets us ______ all kinds of interesting instruments.","opts":["playing","plays","play","to play"],"key":2,"err":["playing 不用于 let 的宾补","plays 是三单形式",null,"to play 多了 to，let 后不用不定式"],"exp":"let sb do sth，宾补用动词原形 play。","no":49,"src":"练习卷第 49 题","note":"来源：语法复习 100 题 第 49 题（答案与解析为本站推导）"},{"id":"g50","fam":"f-pron","famName":"代词","topic":"物主代词 her","stem":"My sister is a fan of geography and ______ hobby is travelling.","opts":["its","their","her","his"],"key":2,"err":["its 指物","their 指复数",null,"his 指男性"],"exp":"My sister 是女孩，用 her。","no":50,"src":"练习卷第 50 题","note":"来源：语法复习 100 题 第 50 题（答案与解析为本站推导）"},{"id":"g51","fam":"f-noun","famName":"名词与冠词","topic":"some + 不可数","stem":"There is a banana and ______ milk on the table.","opts":["some","a","any","the"],"key":0,"err":[null,"a 只能用于可数名词单数","any 多用于否定句和疑问句","the 表特指，这里不是特指"],"exp":"milk 不可数，肯定句中「一些」用 some。","no":51,"src":"练习卷第 51 题","note":"来源：语法复习 100 题 第 51 题（答案与解析为本站推导）"},{"id":"g52","fam":"f-prep","famName":"介词","topic":"具体某天下午用 on","stem":"Lily and I often watch movies in the student center ______ Monday afternoons.","opts":["in","for","at","on"],"key":3,"err":["in 接月份、年份、季节","for 表时长","at 接钟点",null],"exp":"具体某天的下午（Monday afternoons）用 on。","no":52,"src":"练习卷第 52 题","note":"来源：语法复习 100 题 第 52 题（答案与解析为本站推导）"},{"id":"g53","fam":"f-conj","famName":"连词与逻辑","topic":"因果 so","stem":"Ms Gao always helps me work out problems, ______ I like her very much.","opts":["or","so","for","but"],"key":1,"err":["or 表选择",null,"for 表原因，语序反了","but 表转折"],"exp":"前句是原因（她总是帮我），后句是结果（我很喜欢她），用 so。","no":53,"src":"练习卷第 53 题","note":"来源：语法复习 100 题 第 53 题（答案与解析为本站推导）"},{"id":"g54","fam":"f-whq","famName":"疑问句","topic":"When 问时间","stem":"— ______ does Jason get up on weekdays? —At about 6:20.","opts":["What","Where","When","Why"],"key":2,"err":["What 问「什么」","Where 问地点",null,"Why 问原因"],"exp":"答语 At about 6:20 是时间，用 When。","no":54,"src":"练习卷第 54 题","note":"来源：语法复习 100 题 第 54 题（答案与解析为本站推导）"},{"id":"g55","fam":"f-modal","famName":"情态动词","topic":"Can 问能力","stem":"— ______ you swim? —Yes, I can. And I'm a good swimmer.","opts":["Can","May","Need","Must"],"key":0,"err":[null,"May 表许可或推测","Need 问「需要」","Must 问「必须」"],"exp":"答语 Yes, I can 说明问能力，用 Can。","no":55,"src":"练习卷第 55 题","note":"来源：语法复习 100 题 第 55 题（答案与解析为本站推导）"},{"id":"g56","fam":"f-agree","famName":"主谓一致","topic":"三单 makes","stem":"We all like our English teacher. He always ______ his classes interesting.","opts":["make","will make","made","makes"],"key":3,"err":["make 没变三单","will make 是将来时","made 是过去时",null],"exp":"always 表经常，一般现在时；主语 He 三单，make 加 s。","no":56,"src":"练习卷第 56 题","note":"来源：语法复习 100 题 第 56 题（答案与解析为本站推导）"},{"id":"g57","fam":"f-verb","famName":"动词搭配","topic":"enjoy doing","stem":"This is my aunt's piano. She enjoys ______ it very much.","opts":["playing","to play","play","plays"],"key":0,"err":[null,"to play 不用于 enjoy 后","play 缺 -ing","plays 是三单形式"],"exp":"enjoy doing sth 是固定搭配，用动名词。","no":57,"src":"练习卷第 57 题","note":"来源：语法复习 100 题 第 57 题（答案与解析为本站推导）"},{"id":"g58","fam":"f-comm","famName":"情景交际","topic":"提议的答语","stem":"—Hi, Lily. It's Ella's birthday soon. How about a surprise party for her? — ______","opts":["Thank you.","Good idea!","You're welcome!","Nice to meet you."],"key":1,"err":["Thank you 用于感谢",null,"You're welcome 用于回应感谢","Nice to meet you 用于初次见面"],"exp":"对方提议办惊喜派对，回答「好主意」最得体。","no":58,"src":"练习卷第 58 题","note":"来源：语法复习 100 题 第 58 题（答案与解析为本站推导）"},{"id":"g59","fam":"f-pron","famName":"代词","topic":"宾格 her","stem":"Miss Smith is very kind. We all like ______ .","opts":["him","her","it","them"],"key":1,"err":["him 指男性",null,"it 指物","them 指复数"],"exp":"Miss Smith 是女老师，like 后接宾格 her。","no":59,"src":"练习卷第 59 题","note":"来源：语法复习 100 题 第 59 题（答案与解析为本站推导）"},{"id":"g60","fam":"f-prep","famName":"介词","topic":"in the evening","stem":"I often talk about my school with my parents ______ the evening.","opts":["at","on","in","with"],"key":2,"err":["at 用于 at night，不用于 the evening","on 接具体某天的晚上",null,"with 表伴随"],"exp":"「在晚上」是 in the evening。","no":60,"src":"练习卷第 60 题","note":"来源：语法复习 100 题 第 60 题（答案与解析为本站推导）"},{"id":"g61","fam":"f-conj","famName":"连词与逻辑","topic":"转折 but","stem":"My bedroom is not very big ______ it's tidy.","opts":["so","or","but","because"],"key":2,"err":["so 表结果","or 表选择",null,"because 表原因"],"exp":"「不大」和「整洁」是转折，用 but。","no":61,"src":"练习卷第 61 题","note":"来源：语法复习 100 题 第 61 题（答案与解析为本站推导）"},{"id":"g62","fam":"f-agree","famName":"主谓一致","topic":"复数主语 are","stem":"Lily and I ______ good friends. We often help each other.","opts":["be","is","am","are"],"key":3,"err":["be 是原形，不能直接作谓语","is 用于单数","am 只用于 I",null],"exp":"Lily and I 是复数主语，be 动词用 are。","no":62,"src":"练习卷第 62 题","note":"来源：语法复习 100 题 第 62 题（答案与解析为本站推导）"},{"id":"g63","fam":"f-pron","famName":"代词","topic":"名词性物主代词 mine","stem":"—Ann, whose book is this? —It's ______ . It has my name on it.","opts":["my","mine","your","yours"],"key":1,"err":["my 后面必须接名词",null,"your 指「你的」，与「书上写我的名字」矛盾","yours 指「你的」，同样矛盾"],"exp":"It's ___ 后面没有名词，用名词性物主代词 mine。","no":63,"src":"练习卷第 63 题","note":"来源：语法复习 100 题 第 63 题（答案与解析为本站推导）"},{"id":"g64","fam":"f-modal","famName":"情态动词","topic":"Can I 请求许可","stem":"— ______ I borrow your notebook, Judy? —Sure! I can lend it to you.","opts":["Can","Need","Must","Should"],"key":0,"err":[null,"Need 不用于请求许可","Must 不用于请求许可","Should 问「应该」"],"exp":"请求借东西用 Can I…?，答语 Sure 表示许可。","no":64,"src":"练习卷第 64 题","note":"来源：语法复习 100 题 第 64 题（答案与解析为本站推导）"},{"id":"g65","fam":"f-agree","famName":"主谓一致","topic":"复数主语 go","stem":"My friends and I often ______ running near the lake.","opts":["goes","going","will go","go"],"key":3,"err":["goes 与复数主语不一致","going 不能单独作谓语","will go 是将来时",null],"exp":"often 表经常，一般现在时；My friends and I 是复数主语，用原形 go；go running 是「去跑步」。","no":65,"src":"练习卷第 65 题","note":"来源：语法复习 100 题 第 65 题（答案与解析为本站推导）"},{"id":"g66","fam":"f-tense","famName":"时态与动词形式","topic":"助动词后原形","stem":"— Tina, do you ______ a dictionary? — Yes, I do.","opts":["has","have","had","having"],"key":1,"err":["has 是三单形式",null,"had 是过去式","having 是现在分词"],"exp":"do 是助动词，后面动词用原形 have。","no":66,"src":"练习卷第 66 题","note":"来源：语法复习 100 题 第 66 题（答案与解析为本站推导）"},{"id":"g67","fam":"f-agree","famName":"主谓一致","topic":"状态动词三单 likes","stem":"Jim ______ art class. He is interested in painting.","opts":["like","is liking","likes","liked"],"key":2,"err":["like 是原形，与三单主语不一致","is liking 状态动词一般不用进行时",null,"liked 是过去时"],"exp":"like 是状态动词，一般不用进行时；Jim 是三单，用 likes。","no":67,"src":"练习卷第 67 题","note":"来源：语法复习 100 题 第 67 题（答案与解析为本站推导）"},{"id":"g68","fam":"f-whq","famName":"疑问句","topic":"How many","stem":"— ______ students are there in your class? —Forty-one.","opts":["How much","How old","How often","How many"],"key":3,"err":["How much 问价格或不可数数量","How old 问年龄","How often 问频率",null],"exp":"students 是可数名词复数，问数量用 How many。","no":68,"src":"练习卷第 68 题","note":"来源：语法复习 100 题 第 68 题（答案与解析为本站推导）"},{"id":"g69","fam":"f-verb","famName":"动词搭配","topic":"Let’s + 原形","stem":"I'm not sure about the answer. Let's ______ our textbooks.","opts":["check","checks","checking","checked"],"key":0,"err":[null,"checks 是三单形式","checking 不能单独作谓语","checked 是过去式"],"exp":"Let's do sth 是固定句型，用动词原形。","no":69,"src":"练习卷第 69 题","note":"来源：语法复习 100 题 第 69 题（答案与解析为本站推导）"},{"id":"g70","fam":"f-comm","famName":"情景交际","topic":"提议的答语","stem":"—Hey, we can have a birthday party for him. — ______ .","opts":["That's a good idea","Nice to meet you","You're welcome","The same to you"],"key":0,"err":[null,"Nice to meet you 用于初次见面","You're welcome 用于回应感谢","The same to you 用于回应祝愿"],"exp":"对方提议开生日派对，回答「好主意」最得体。","no":70,"src":"练习卷第 70 题","note":"来源：语法复习 100 题 第 70 题（答案与解析为本站推导）"},{"id":"g71","fam":"f-pron","famName":"代词","topic":"物主代词 his","stem":"My brother likes sports and ______ favourite subject is PE.","opts":["their","his","your","her"],"key":1,"err":["their 指复数",null,"your 指听话人","her 指女性"],"exp":"My brother 是男孩，用 his。","no":71,"src":"练习卷第 71 题","note":"来源：语法复习 100 题 第 71 题（答案与解析为本站推导）"},{"id":"g72","fam":"f-pron","famName":"代词","topic":"主格 They","stem":"Darren and Mike know each other very well. ______ are good friends.","opts":["I","He","She","They"],"key":3,"err":["I 指说话人","He 指单数","She 指单数女性",null],"exp":"Darren and Mike 是两个人，用主格 They。","no":72,"src":"练习卷第 72 题","note":"来源：语法复习 100 题 第 72 题（答案与解析为本站推导）"},{"id":"g73","fam":"f-prep","famName":"介词","topic":"at weekends","stem":"I often talk about my school day with my parents ______ weekends.","opts":["in","for","at","of"],"key":2,"err":["in 不用于周末","for 表时长",null,"of 表所属"],"exp":"「在周末」英式表达是 at weekends。","no":73,"src":"练习卷第 73 题","note":"来源：语法复习 100 题 第 73 题（答案与解析为本站推导）"},{"id":"g74","fam":"f-noun","famName":"名词与冠词","topic":"不定冠词 an","stem":"Liu Wei is a good singer and songwriter. He is also ______ excellent piano player.","opts":["a","an","the","/"],"key":1,"err":["a 用于辅音音素开头",null,"the 表特指，这里是「一位」","/ 零冠词不能用于可数名词单数"],"exp":"excellent 以元音音素开头，用 an。","no":74,"src":"练习卷第 74 题","note":"来源：语法复习 100 题 第 74 题（答案与解析为本站推导）"},{"id":"g75","fam":"f-prep","famName":"介词","topic":"方位介词 behind","stem":"—Mum, where is my basketball? —It's ______ the door.","opts":["under","between","behind","on"],"key":2,"err":["under 是「在……下面」","between 是「在两者之间」",null,"on 是「在……上面」"],"exp":"篮球「在门后面」，用 behind the door。","no":75,"src":"练习卷第 75 题","note":"来源：语法复习 100 题 第 75 题（答案与解析为本站推导）"},{"id":"g76","fam":"f-whq","famName":"疑问句","topic":"Who 问人","stem":"— ______ do you often play chess with, David? — My grandpa.","opts":["What","Where","When","Who"],"key":3,"err":["What 问物","Where 问地点","When 问时间",null],"exp":"答语 My grandpa 是人，问「和谁」用 Who。","no":76,"src":"练习卷第 76 题","note":"来源：语法复习 100 题 第 76 题（答案与解析为本站推导）"},{"id":"g77","fam":"f-conj","famName":"连词与逻辑","topic":"转折 but","stem":"I want to go skiing with you ______ I have no time.","opts":["and","but","because","so"],"key":1,"err":["and 表并列，与语义相反",null,"because 表原因","so 表结果"],"exp":"「想和你去滑雪」和「没时间」是转折，用 but。","no":77,"src":"练习卷第 77 题","note":"来源：语法复习 100 题 第 77 题（答案与解析为本站推导）"},{"id":"g78","fam":"f-agree","famName":"主谓一致","topic":"复数主语 are","stem":"My classmates ______ very nice and we often have fun together.","opts":["am","is","are","be"],"key":2,"err":["am 只用于 I","is 用于单数",null,"be 是原形，不能直接作谓语"],"exp":"My classmates 是复数，be 动词用 are。","no":78,"src":"练习卷第 78 题","note":"来源：语法复习 100 题 第 78 题（答案与解析为本站推导）"},{"id":"g79","fam":"f-agree","famName":"主谓一致","topic":"三单 cooks","stem":"Kate likes cooking. She often ______ delicious food in her free time.","opts":["cooks","cook","cooking","to cook"],"key":0,"err":[null,"cook 没变三单","cooking 不能单独作谓语","to cook 是不定式"],"exp":"often 表经常，一般现在时；主语 She 三单，cook 加 s。","no":79,"src":"练习卷第 79 题","note":"来源：语法复习 100 题 第 79 题（答案与解析为本站推导）"},{"id":"g80","fam":"f-modal","famName":"情态动词","topic":"Can I 请求许可","stem":"— ______ I join the volunteer group? — Of course, you can.","opts":["Do","Must","Can","Need"],"key":2,"err":["Do 提问不表示请求许可","Must 问「必须」",null,"Need 问「需要」"],"exp":"请求加入志愿队用 Can I…?，答语 you can 也提示用 Can。","no":80,"src":"练习卷第 80 题","note":"来源：语法复习 100 题 第 80 题（答案与解析为本站推导）"},{"id":"g81","fam":"f-agree","famName":"主谓一致","topic":"has got","stem":"My sister is very happy because she ______ a new bike.","opts":["has got","have got","is","are"],"key":0,"err":[null,"have got 与三单主语不一致","is 不能表示「拥有」","are 与单数主语不一致"],"exp":"主语 My sister 是三单，have got 用 has got。","no":81,"src":"练习卷第 81 题","note":"来源：语法复习 100 题 第 81 题（答案与解析为本站推导）"},{"id":"g82","fam":"f-therebe","famName":"there be 句型","topic":"there be 复数","stem":"There ______ lots of flowers in my house. They look very beautiful.","opts":["is","are","has","have"],"key":1,"err":["is 用于单数",null,"has 不能用于 there be 句型","have 不能用于 there be 句型"],"exp":"lots of flowers 是复数，there be 用 are。","no":82,"src":"练习卷第 82 题","note":"来源：语法复习 100 题 第 82 题（答案与解析为本站推导）"},{"id":"g83","fam":"f-pron","famName":"代词","topic":"物主代词 Her","stem":"—What's Emma's full name? — ______ full name is Emma Miller.","opts":["My","Her","Your","Their"],"key":1,"err":["My 指「我的」",null,"Your 指「你的」","Their 指复数"],"exp":"Emma 是女孩，full name 前用 Her。","no":83,"src":"练习卷第 83 题","note":"来源：语法复习 100 题 第 83 题（答案与解析为本站推导）"},{"id":"g84","fam":"f-prep","famName":"介词","topic":"方位介词 behind","stem":"—I can't find Peter in the room. —Shh… He is ______ the door.","opts":["on","in","under","behind"],"key":3,"err":["on 是「在……上面」","in 是「在……里面」，藏不进实心门板","under 是「在……下面」",null],"exp":"Peter「在门后面」躲着，用 behind the door。","no":84,"src":"练习卷第 84 题","note":"来源：语法复习 100 题 第 84 题（答案与解析为本站推导）"},{"id":"g85","fam":"f-whq","famName":"疑问句","topic":"How many","stem":"— ______ pencils do you have in your pencil box? —Five.","opts":["How many","How often","How much","How old"],"key":0,"err":[null,"How often 问频率","How much 问价格或不可数","How old 问年龄"],"exp":"pencils 是可数名词复数，问数量用 How many。","no":85,"src":"练习卷第 85 题","note":"来源：语法复习 100 题 第 85 题（答案与解析为本站推导）"},{"id":"g86","fam":"f-pron","famName":"代词","topic":"指示代词 those","stem":"—Sally, are ______ tomato plants over there? —No, they aren't. They are carrot plants.","opts":["that","this","those","these"],"key":2,"err":["that 是单数","this 是近处单数",null,"these 是近处复数"],"exp":"over there 指远处，tomato plants 是复数，用 those。","no":86,"src":"练习卷第 86 题","note":"来源：语法复习 100 题 第 86 题（答案与解析为本站推导）"},{"id":"g87","fam":"f-agree","famName":"主谓一致","topic":"复数主语 are","stem":"The books ______ my mother's. She reads a lot.","opts":["is","am","are","be"],"key":2,"err":["is 用于单数","am 只用于 I",null,"be 是原形"],"exp":"The books 是复数，be 动词用 are。","no":87,"src":"练习卷第 87 题","note":"来源：语法复习 100 题 第 87 题（答案与解析为本站推导）"},{"id":"g88","fam":"f-agree","famName":"主谓一致","topic":"三单 plays","stem":"My sister ______ the guitar every day after school.","opts":["play","plays","is playing","are playing"],"key":1,"err":["play 没变三单",null,"is playing 是现在进行时，与 every day 冲突","are playing 主语单数且时态冲突"],"exp":"every day 表经常，一般现在时；My sister 三单，play 加 s。","no":88,"src":"练习卷第 88 题","note":"来源：语法复习 100 题 第 88 题（答案与解析为本站推导）"},{"id":"g89","fam":"f-verb","famName":"动词搭配","topic":"spend time doing","stem":"My parents often spend their weekends ______ in the park.","opts":["walk","to walk","walked","walking"],"key":3,"err":["walk 不能直接接在 spend 后作补语","to walk 不用于 spend… 结构","walked 是过去式",null],"exp":"spend time doing sth 是固定搭配，用动名词。","no":89,"src":"练习卷第 89 题","note":"来源：语法复习 100 题 第 89 题（答案与解析为本站推导）"},{"id":"g90","fam":"f-comm","famName":"情景交际","topic":"近况答语","stem":"—Hi, Anna. How are you? — ______ . Thanks.","opts":["I'm fine","Good morning","You are welcome","I'm sorry"],"key":0,"err":[null,"Good morning 是问候，不是回答近况","You are welcome 用于回应感谢","I'm sorry 用于道歉"],"exp":"How are you? 问近况，答 I'm fine. Thanks.","no":90,"src":"练习卷第 90 题","note":"来源：语法复习 100 题 第 90 题（答案与解析为本站推导）"},{"id":"g91","fam":"f-pron","famName":"代词","topic":"主格 She","stem":"— Are you Ms. Chen? — No, I'm not. ______ is in the office.","opts":["He","She","It","They"],"key":1,"err":["He 指男性",null,"It 指物","They 指复数"],"exp":"Ms. Chen 是女性，指「她在办公室」用主格 She。","no":91,"src":"练习卷第 91 题","note":"来源：语法复习 100 题 第 91 题（答案与解析为本站推导）"},{"id":"g92","fam":"f-prep","famName":"介词","topic":"钟点前用 at","stem":"—Betty, what time is your art lesson? —I have art ______ twenty past ten on Wednesday.","opts":["at","on","in","for"],"key":0,"err":[null,"on 接具体某天","in 接月份、年份、季节","for 表时长"],"exp":"twenty past ten 是具体钟点，用 at。","no":92,"src":"练习卷第 92 题","note":"来源：语法复习 100 题 第 92 题（答案与解析为本站推导）"},{"id":"g93","fam":"f-conj","famName":"连词与逻辑","topic":"转折 but","stem":"The weather was bad, ______ we had a good time in the park.","opts":["so","and","but","or"],"key":2,"err":["so 表结果","and 表并列",null,"or 表选择"],"exp":"「天气不好」和「玩得开心」是转折，用 but。","no":93,"src":"练习卷第 93 题","note":"来源：语法复习 100 题 第 93 题（答案与解析为本站推导）"},{"id":"g94","fam":"f-whq","famName":"疑问句","topic":"how 问方式","stem":"—Mary, ______ do you save a document? —I click \"save\", and write a name for it.","opts":["when","how","what","where"],"key":1,"err":["when 问时间",null,"what 问「什么」","where 问地点"],"exp":"答语描述操作步骤（点保存、写名字），问方式用 how。","no":94,"src":"练习卷第 94 题","note":"来源：语法复习 100 题 第 94 题（答案与解析为本站推导）"},{"id":"g95","fam":"f-pron","famName":"代词","topic":"指示代词 Those","stem":"—Who are the boy and the girl over there? — ______ are Tony's cousins.","opts":["This","That","These","Those"],"key":3,"err":["This 指近处单数","That 指远处单数","These 指近处复数",null],"exp":"over there 指远处，the boy and the girl 是两个人，用 Those。","no":95,"src":"练习卷第 95 题","note":"来源：语法复习 100 题 第 95 题（答案与解析为本站推导）"},{"id":"g96","fam":"f-agree","famName":"主谓一致","topic":"三单 stands","stem":"The teacher often ______ in the front of the classroom.","opts":["stand","stands","standing","is standing"],"key":1,"err":["stand 没变三单",null,"standing 不能单独作谓语","is standing 是现在进行时，与 often 冲突"],"exp":"often 表经常，一般现在时；The teacher 三单，stand 加 s。","no":96,"src":"练习卷第 96 题","note":"来源：语法复习 100 题 第 96 题（答案与解析为本站推导）"},{"id":"g97","fam":"f-therebe","famName":"there be 句型","topic":"there be 否定","stem":"Lucy, there ______ any orange juice in the fridge. Let's get some.","opts":["is","are","isn't","aren't"],"key":2,"err":["is 是肯定，与「去买一些」矛盾","are 用于复数，juice 不可数",null,"aren't 用于复数，juice 不可数"],"exp":"orange juice 不可数，用 is；Let's get some 说明现在没有，用否定 isn't。","no":97,"src":"练习卷第 97 题","note":"来源：语法复习 100 题 第 97 题（答案与解析为本站推导）"},{"id":"g98","fam":"f-tense","famName":"时态与动词形式","topic":"现在进行时","stem":"Look at the photo of my brother Mike. He ______ happily in the sun.","opts":["lie","lies","lying","is lying"],"key":3,"err":["lie 是原形，缺 be 动词","lies 是一般现在时，不表示画面中正在发生","lying 缺 be 动词，不能单独作谓语",null],"exp":"Look at the photo… 描述照片里正在发生的画面，用现在进行时 is lying。","no":98,"src":"练习卷第 98 题","note":"来源：语法复习 100 题 第 98 题（答案与解析为本站推导）"},{"id":"g99","fam":"f-pron","famName":"代词","topic":"宾格 him","stem":"My grandpa's birthday is coming. I want to give ______ a mobile phone.","opts":["him","her","it","them"],"key":0,"err":[null,"her 指女性","it 指物","them 指复数"],"exp":"give sb sth 中 sb 用宾格；grandpa 是男性，用 him。","no":99,"src":"练习卷第 99 题","note":"来源：语法复习 100 题 第 99 题（答案与解析为本站推导）"},{"id":"g100","fam":"f-whq","famName":"疑问句","topic":"whose 问所属","stem":"—Mike, ______ pencil case is it? —It's Lily's. Her pencil case is red.","opts":["where","when","why","whose"],"key":3,"err":["where 问地点","when 问时间","why 问原因",null],"exp":"答语 It's Lily's 回答「是谁的」，问所有格用 whose。","no":100,"src":"练习卷第 100 题","note":"来源：语法复习 100 题 第 100 题（答案与解析为本站推导）"}],"round":["g1","g2","g3","g4","g5","g6","g7","g8","g9","g10","g11","g12","g13","g14","g15","g16","g17","g18","g19","g20","g21","g22","g23","g24","g25","g26","g27","g28","g29","g30","g31","g32","g33","g34","g35","g36","g37","g38","g39","g40","g41","g42","g43","g44","g45","g46","g47","g48","g49","g50","g51","g52","g53","g54","g55","g56","g57","g58","g59","g60","g61","g62","g63","g64","g65","g66","g67","g68","g69","g70","g71","g72","g73","g74","g75","g76","g77","g78","g79","g80","g81","g82","g83","g84","g85","g86","g87","g88","g89","g90","g91","g92","g93","g94","g95","g96","g97","g98","g99","g100"],"fams":[{"id":"f-pron","name":"代词","ids":["g1","g13","g18","g25","g26","g36","g42","g50","g59","g63","g71","g72","g83","g86","g91","g95","g99"]},{"id":"f-agree","name":"主谓一致","ids":["g8","g10","g32","g41","g48","g56","g62","g65","g67","g78","g79","g81","g87","g88","g96"]},{"id":"f-whq","name":"疑问句","ids":["g4","g6","g11","g30","g39","g44","g54","g68","g76","g85","g94","g100"]},{"id":"f-prep","name":"介词","ids":["g2","g19","g21","g37","g43","g52","g60","g73","g75","g84","g92"]},{"id":"f-conj","name":"连词与逻辑","ids":["g5","g22","g23","g28","g38","g46","g53","g61","g77","g93"]},{"id":"f-noun","name":"名词与冠词","ids":["g14","g15","g16","g17","g24","g29","g51","g74"]},{"id":"f-modal","name":"情态动词","ids":["g3","g40","g45","g55","g64","g80"]},{"id":"f-verb","name":"动词搭配","ids":["g20","g35","g49","g57","g69","g89"]},{"id":"f-therebe","name":"there be 句型","ids":["g7","g27","g47","g82","g97"]},{"id":"f-comm","name":"情景交际","ids":["g12","g58","g70","g90"]},{"id":"f-tense","name":"时态与动词形式","ids":["g9","g66","g98"]},{"id":"f-word","name":"词汇辨析","ids":["g31","g33","g34"]}],"letters":"ABCD","storeKey":"yq-gram100-v1","storeNote":"结果存在这台设备的浏览器里，学情数据页单独统计这一块。","sourceLabel":"语法复习卷","emptyHint":"选一个，立即判分并给出解析","prefix":"g100","autoStart":false,"famUnit":"类","allOkText":"这一轮全对。整套连做过一遍，12 类都稳了，再回上面的真题诊断验一次。"};
+  var BANK = {"questions":[{"id":"g1","fam":"f-pron","famName":"代词","topic":"物主代词 his","stem":"— What's your father's favourite sport? — ______ favourite sport is swimming.","opts":["Your","His","Our","Her"],"key":1,"err":["Your 是「你的」，问句问的是爸爸，不是听话人",null,"Our 是「我们的」，爸爸一个人对不上 our","Her 指女性"],"exp":"问的是 father（爸爸）的运动，物主代词用 his；主语是第三人称单数男性。","no":1,"src":"练习卷第 1 题","note":"来源：语法复习 100 题 第 1 题（答案与解析为本站推导）"},{"id":"g2","fam":"f-prep","famName":"介词","topic":"钟点前用 at","stem":"Julie is from the UK. Her school day starts ______ 9:00 a.m.","opts":["in","on","at","of"],"key":2,"err":["in 接月份、年份、季节，或 in the morning / afternoon / evening","on 接具体某天（星期、日期），不接钟点",null,"of 表所属，不表时间点"],"exp":"具体钟点（9:00 a.m.）前用 at。","no":2,"src":"练习卷第 2 题","note":"来源：语法复习 100 题 第 2 题（答案与解析为本站推导）"},{"id":"g3","fam":"f-modal","famName":"情态动词","topic":"情态动词 Can 提问","stem":"— ______ your brother play the piano? —Yes, he can.","opts":["Can","Must","Need","Should"],"key":0,"err":[null,"Must 提问的答语应是 Yes, he must / No, he needn't","Need 提问的答语应是 Yes, he must / No, he needn't","Should 问的是「应该」，不是能力"],"exp":"答语 Yes, he can 说明问的是「会不会」，用 Can 提问。","no":3,"src":"练习卷第 3 题","note":"来源：语法复习 100 题 第 3 题（答案与解析为本站推导）"},{"id":"g4","fam":"f-whq","famName":"疑问句","topic":"频率 How often","stem":"— ______ do you tidy your room? —Once a week.","opts":["How long","How many","How much","How often"],"key":3,"err":["How long 问时长或长度","How many 问可数数量","How much 问价格或不可数数量",null],"exp":"答语 Once a week 是频率，问频率用 How often。","no":4,"src":"练习卷第 4 题","note":"来源：语法复习 100 题 第 4 题（答案与解析为本站推导）"},{"id":"g5","fam":"f-conj","famName":"连词与逻辑","topic":"转折连词 but","stem":"My room is small, ______ it is quiet and beautiful.","opts":["for","but","so","or"],"key":1,"err":["for 表原因，不表转折",null,"so 表结果，前后不是因果","or 表选择，两句不是二选一"],"exp":"前后两句是转折：房间小，但安静漂亮，用 but。","no":5,"src":"练习卷第 5 题","note":"来源：语法复习 100 题 第 5 题（答案与解析为本站推导）"},{"id":"g6","fam":"f-whq","famName":"疑问句","topic":"how to get to","stem":"—Excuse me, can you tell me ______ to get to the post office, please? —Of course. Walk up Kingswell Street and turn left onto Green Road.","opts":["where","when","how","why"],"key":2,"err":["where 问地点，后面不能接 to get to","when 问时间",null,"why 问原因，答语不是 because"],"exp":"答语给的是路线（walk up… turn left…），问方式用 how to get to。","no":6,"src":"练习卷第 6 题","note":"来源：语法复习 100 题 第 6 题（答案与解析为本站推导）"},{"id":"g7","fam":"f-therebe","famName":"there be 句型","topic":"there be 复数","stem":"— ______ there any places for sports in your neighbourhood? —Yes, there ______ .","opts":["Is; are","Are; are","Is; is","Are; is"],"key":1,"err":["第一空 Is 与复数 places 不一致",null,"两空都用 is，与复数 places 不一致","第二空 is 与复数答语不一致"],"exp":"places 是复数，问句用 Are there；答语 Yes, there are 与问句一致。","no":7,"src":"练习卷第 7 题","note":"来源：语法复习 100 题 第 7 题（答案与解析为本站推导）"},{"id":"g8","fam":"f-agree","famName":"主谓一致","topic":"have got 三单","stem":"—How many lessons ______ Tina ______ every day? —Six.","opts":["have; got","has; got","have; get","has; get"],"key":1,"err":["have 与三单主语 Tina 不一致",null,"get 不是 have got 的第二部分","has 对了，但第二部分应是 got"],"exp":"Tina 是第三人称单数，have got 要说成 has got。","no":8,"src":"练习卷第 8 题","note":"来源：语法复习 100 题 第 8 题（答案与解析为本站推导）"},{"id":"g9","fam":"f-tense","famName":"时态与动词形式","topic":"现在进行时","stem":"—What is Ben doing now? —He ______ for his dictionary.","opts":["is looking","looks","will look","looked"],"key":0,"err":[null,"looks 是一般现在时，不表示此刻正在做","will look 是将来时","looked 是过去时"],"exp":"now 和 What is Ben doing 都提示现在进行时，用 is looking。","no":9,"src":"练习卷第 9 题","note":"来源：语法复习 100 题 第 9 题（答案与解析为本站推导）"},{"id":"g10","fam":"f-agree","famName":"主谓一致","topic":"一般现在时三单","stem":"There is a new playing field near Chen Yan's living place and she often ______ tennis there with her friends.","opts":["is playing","will play","plays","played"],"key":2,"err":["is playing 是现在进行时，与 often 冲突","will play 是将来时",null,"played 是过去时"],"exp":"often 表经常，用一般现在时；主语 she 是三单，动词加 s。","no":10,"src":"练习卷第 10 题","note":"来源：语法复习 100 题 第 10 题（答案与解析为本站推导）"},{"id":"g11","fam":"f-whq","famName":"疑问句","topic":"Does 提问 + be 动词","stem":"— ______ Tom want to join the Ping-pong Club? —Yes. And he ______ an active student.","opts":["Does; doesn't","Does; isn't","Is; does","Does; is"],"key":3,"err":["第二空 doesn't 与后文 he is an active student 矛盾","第二空 isn't 把句子说成否定","第一空 Is 不能带实义动词 want",null],"exp":"第一空后有实义动词 want，一般疑问句用 Does；第二空 he 与 an active student 是系表结构，用 is。","no":11,"src":"练习卷第 11 题","note":"来源：语法复习 100 题 第 11 题（答案与解析为本站推导）"},{"id":"g12","fam":"f-comm","famName":"情景交际","topic":"答语回答职业","stem":"—What do you want to be in the future? —I hope ______ .","opts":["I can be a scientist","I'm crazy about reading","swimming is my favorite sport","I'm curious about making model planes"],"key":0,"err":[null,"I'm crazy about reading 答的是爱好，不是职业","swimming is my favorite sport 答的是运动","I'm curious about making model planes 答的是兴趣"],"exp":"问句问「将来想做什么」，答语要回答职业；I can be a scientist 正好回应。","no":12,"src":"练习卷第 12 题","note":"来源：语法复习 100 题 第 12 题（答案与解析为本站推导）"},{"id":"g13","fam":"f-pron","famName":"代词","topic":"物主代词 her","stem":"Miss Li teaches me English. With ______ help, I can have a talk in English now.","opts":["his","her","its","their"],"key":1,"err":["his 指男性",null,"its 指物","their 指复数"],"exp":"Miss Li 是女老师，with her help = 在她的帮助下。","no":13,"src":"练习卷第 13 题","note":"来源：语法复习 100 题 第 13 题（答案与解析为本站推导）"},{"id":"g14","fam":"f-noun","famName":"名词与冠词","topic":"不定冠词 + 定冠词","stem":"—Is there ______ trailer in front of the house? —Yes. ______ trailer is black.","opts":["a; A","an; An","a; The","an; The"],"key":2,"err":["第二空 A 不表特指","an 用于元音音素开头，trailer 不是",null,"第一空 an 用错，trailer 以 /t/ 开头"],"exp":"trailer 以辅音音素开头，第一次提到用 a；第二句再提到同一辆，用 The 特指。","no":14,"src":"练习卷第 14 题","note":"来源：语法复习 100 题 第 14 题（答案与解析为本站推导）"},{"id":"g15","fam":"f-noun","famName":"名词与冠词","topic":"复数所有格","stem":"After ______ rest, he is better today.","opts":["two days","two day's","two days'","two day"],"key":2,"err":["two days 缺所有格，不能直接修饰 rest","two day's 是单数所有格，与 two 不一致",null,"two day 单复数都不对"],"exp":"「两天的休息」用复数名词所有格 two days'（以 s 结尾只加撇号）。","no":15,"src":"练习卷第 15 题","note":"来源：语法复习 100 题 第 15 题（答案与解析为本站推导）"},{"id":"g16","fam":"f-noun","famName":"名词与冠词","topic":"共有所有格","stem":"This is ______ room. They get on well with each other.","opts":["Lucy and Lily","Lucy and Lily's","Lucy's and Lily's","Lucy's and Lily"],"key":1,"err":["缺所有格",null,"Lucy's and Lily's 表示各自拥有各自的房间","Lily 后缺所有格"],"exp":"两人共有一个房间（They get on well with each other），所有格只加在最后一个名字后。","no":16,"src":"练习卷第 16 题","note":"来源：语法复习 100 题 第 16 题（答案与解析为本站推导）"},{"id":"g17","fam":"f-noun","famName":"名词与冠词","topic":"Millions of","stem":"______ people come to visit this beautiful city every year.","opts":["Million of","Millions of","Two millions","Two million of"],"key":1,"err":["Million of 缺复数 s",null,"Two millions 有具体数字时 million 不加 s","Two million of 有具体数字时不加 of"],"exp":"表示「数百万的」用 Millions of + 复数名词；前面没有具体数字时 million 要加 s。","no":17,"src":"练习卷第 17 题","note":"来源：语法复习 100 题 第 17 题（答案与解析为本站推导）"},{"id":"g18","fam":"f-pron","famName":"代词","topic":"疑问句用 anything","stem":"—Did you buy ______ for your parents? —Yes, I bought two cups for them.","opts":["nothing","everything","anything","something"],"key":2,"err":["nothing 表否定，与答语「买了两个杯子」矛盾","everything 表全部，与只买两个杯子不符",null,"something 多用于肯定句，疑问句用 anything"],"exp":"疑问句里表示「任何东西」用 anything。","no":18,"src":"练习卷第 18 题","note":"来源：语法复习 100 题 第 18 题（答案与解析为本站推导）"},{"id":"g19","fam":"f-prep","famName":"介词","topic":"against the rules","stem":"It is ______ the school rules to run in the hallway.","opts":["against","for","at","in"],"key":0,"err":[null,"for 表支持","at 不构成这个搭配","in 不构成这个搭配"],"exp":"「违反校规」是 be against the school rules。","no":19,"src":"练习卷第 19 题","note":"来源：语法复习 100 题 第 19 题（答案与解析为本站推导）"},{"id":"g20","fam":"f-verb","famName":"动词搭配","topic":"It’s time to do","stem":"It's time ______ the guitar now.","opts":["play","to play","playing","plays"],"key":1,"err":["play 是原形，缺 to",null,"playing 不用于 It's time 句型","plays 是三单形式"],"exp":"It's time to do sth 是固定句型，用不定式。","no":20,"src":"练习卷第 20 题","note":"来源：语法复习 100 题 第 20 题（答案与解析为本站推导）"},{"id":"g21","fam":"f-prep","famName":"介词","topic":"absent from","stem":"Mr Wang was ill in hospital, so he was ______ the meeting.","opts":["strict with","different from","angry with","absent from"],"key":3,"err":["strict with 是「对某人严格」","different from 是「与……不同」","angry with 是「生某人的气」",null],"exp":"「缺席会议」是 be absent from the meeting。","no":21,"src":"练习卷第 21 题","note":"来源：语法复习 100 题 第 21 题（答案与解析为本站推导）"},{"id":"g22","fam":"f-conj","famName":"连词与逻辑","topic":"因果 so","stem":"Tim likes to help others, ______ we all enjoy being with him.","opts":["because","but","or","so"],"key":3,"err":["because 表原因，语序反了","but 表转折，两句不矛盾","or 表选择",null],"exp":"前句是原因（Tim 爱帮人），后句是结果（大家都喜欢和他在一起），用 so。","no":22,"src":"练习卷第 22 题","note":"来源：语法复习 100 题 第 22 题（答案与解析为本站推导）"},{"id":"g23","fam":"f-conj","famName":"连词与逻辑","topic":"否定句并列 or","stem":"—What does your mother look like? —She isn't heavy ______ thin. She is of medium build (中等身材).","opts":["so","or","but","and"],"key":1,"err":["so 表结果",null,"but 表转折","and 用于肯定句并列，否定句要用 or"],"exp":"否定句 isn't heavy 后面并列用 or：isn't heavy or thin = 既不胖也不瘦。","no":23,"src":"练习卷第 23 题","note":"来源：语法复习 100 题 第 23 题（答案与解析为本站推导）"},{"id":"g24","fam":"f-noun","famName":"名词与冠词","topic":"不定冠词 an","stem":"There is ______ apple and two pears on the table.","opts":["a","an","the","/"],"key":1,"err":["a 用于辅音音素开头",null,"the 表特指，这里第一次提到","/ 零冠词不能用于可数名词单数前"],"exp":"apple 以元音音素开头，用 an。","no":24,"src":"练习卷第 24 题","note":"来源：语法复习 100 题 第 24 题（答案与解析为本站推导）"},{"id":"g25","fam":"f-pron","famName":"代词","topic":"宾格 him","stem":"—Pan Zhanle won 2 gold medals (金牌) at the 2024 Paris Olympics. —I like ______ so much.","opts":["he","him","his","he's"],"key":1,"err":["he 是主格，不能作宾语",null,"his 是物主代词，后面要接名词","he's 是 he is 的缩写，不是代词"],"exp":"like 是及物动词，后面接宾格 him。","no":25,"src":"练习卷第 25 题","note":"来源：语法复习 100 题 第 25 题（答案与解析为本站推导）"},{"id":"g26","fam":"f-pron","famName":"代词","topic":"名词性物主代词 mine","stem":"—Is this your T-shirt? —No, ______ is on the chair.","opts":["myself","my","me","mine"],"key":3,"err":["myself 是反身代词，指自己","my 是形容词性物主代词，后面必须接名词","me 是宾格，不能作主语",null],"exp":"答语 No, ___ is on the chair 缺主语，用名词性物主代词 mine = my T-shirt。","no":26,"src":"练习卷第 26 题","note":"来源：语法复习 100 题 第 26 题（答案与解析为本站推导）"},{"id":"g27","fam":"f-therebe","famName":"there be 句型","topic":"there be 复数","stem":"There ______ some beautiful flowers on the teacher's desk.","opts":["is","has","are","have"],"key":2,"err":["is 用于单数","has 是实义动词，不能用于 there be 句型",null,"have 同上，there be 句型不用 have"],"exp":"flowers 是复数，there be 用 are。","no":27,"src":"练习卷第 27 题","note":"来源：语法复习 100 题 第 27 题（答案与解析为本站推导）"},{"id":"g28","fam":"f-conj","famName":"连词与逻辑","topic":"转折 but","stem":"I don't like running, ______ I like swimming.","opts":["and","but","or","so"],"key":1,"err":["and 表并列，与语义相反",null,"or 表选择","so 表结果"],"exp":"不喜欢跑步 vs 喜欢游泳，前后是转折，用 but。","no":28,"src":"练习卷第 28 题","note":"来源：语法复习 100 题 第 28 题（答案与解析为本站推导）"},{"id":"g29","fam":"f-noun","famName":"名词与冠词","topic":"名词作定语 + 所有格","stem":"We take a ______ photo together every Spring Festival. But ______ photo was different.","opts":["family's; this year's","family; this year's","family's; this year","family; this year"],"key":1,"err":["family's photo 是「某个家庭的照片」，不是全家福的固定说法",null,"第二空 this year 缺所有格","两空都不对：family 作定语不加 's，今年的照片要 this year's"],"exp":"「全家福」是 a family photo（family 作定语）；「今年的照片」用 this year's。","no":29,"src":"练习卷第 29 题","note":"来源：语法复习 100 题 第 29 题（答案与解析为本站推导）"},{"id":"g30","fam":"f-whq","famName":"疑问句","topic":"Where 问地点","stem":"— ______ is your office? —In New York City.","opts":["What","Who","Where","How"],"key":2,"err":["What 问「什么」","Who 问人",null,"How 问方式或状态"],"exp":"答语 In New York City 是地点，用 Where。","no":30,"src":"练习卷第 30 题","note":"来源：语法复习 100 题 第 30 题（答案与解析为本站推导）"},{"id":"g31","fam":"f-word","famName":"词汇辨析","topic":"词义 notebook","stem":"You need a ______ to write down the key points in class.","opts":["notebook","watch","map","picture"],"key":0,"err":[null,"watch 是手表，不能写字","map 是地图","picture 是图画"],"exp":"「记下重点」需要笔记本 notebook。","no":31,"src":"练习卷第 31 题","note":"来源：语法复习 100 题 第 31 题（答案与解析为本站推导）"},{"id":"g32","fam":"f-agree","famName":"主谓一致","topic":"三单 watches","stem":"Betty's mom often ______ a movie at the weekend.","opts":["watch","watching","watches","to watch"],"key":2,"err":["watch 没有变三单","watching 不能单独作谓语",null,"to watch 是不定式，不能单独作谓语"],"exp":"often 表经常，一般现在时；主语 Betty's mom 是三单，watch 加 es。","no":32,"src":"练习卷第 32 题","note":"来源：语法复习 100 题 第 32 题（答案与解析为本站推导）"},{"id":"g33","fam":"f-word","famName":"词汇辨析","topic":"词义 lonely","stem":"Alice feels ______ in her new school, so she decides to join some clubs to make new friends.","opts":["lucky","excited","interested","lonely"],"key":3,"err":["lucky 是「幸运的」","excited 是「兴奋的」","interested 是「感兴趣的」，后面接 in",null],"exp":"后文「决定参加社团交新朋友」说明她在新学校感到孤单，用 lonely。","no":33,"src":"练习卷第 33 题","note":"来源：语法复习 100 题 第 33 题（答案与解析为本站推导）"},{"id":"g34","fam":"f-word","famName":"词汇辨析","topic":"nod one’s head","stem":"People always ______ their heads to say \"hello\" when they meet in China.","opts":["tap","rush","nod","shake"],"key":2,"err":["tap 是「轻拍」","rush 是「冲」",null,"shake one's head 是「摇头」，表否定"],"exp":"「点头」打招呼是 nod one's head。","no":34,"src":"练习卷第 34 题","note":"来源：语法复习 100 题 第 34 题（答案与解析为本站推导）"},{"id":"g35","fam":"f-verb","famName":"动词搭配","topic":"decide to do","stem":"I decide ______ the photography club of our school.","opts":["to join","join","joining","to joining"],"key":0,"err":[null,"join 缺 to","joining 不用于 decide 后","to joining 混了不定式和动名词"],"exp":"decide to do sth 是固定搭配，用不定式。","no":35,"src":"练习卷第 35 题","note":"来源：语法复习 100 题 第 35 题（答案与解析为本站推导）"},{"id":"g36","fam":"f-pron","famName":"代词","topic":"物主代词 Her","stem":"The girl in a red dress is my little sister. ______ name is Jane.","opts":["She","Her","My","His"],"key":1,"err":["She 是主格，不能修饰名词",null,"My 指「我的」","His 指男性"],"exp":"空格后是 name，指前面 my little sister（女孩），用形容词性物主代词 Her。","no":36,"src":"练习卷第 36 题","note":"来源：语法复习 100 题 第 36 题（答案与解析为本站推导）"},{"id":"g37","fam":"f-prep","famName":"介词","topic":"钟点前用 at","stem":"In the UK, the school day starts ______ 8:30 in the morning.","opts":["on","in","at","of"],"key":2,"err":["on 接具体某天","in 接月份、年份、季节",null,"of 表所属"],"exp":"8:30 是具体钟点，用 at。","no":37,"src":"练习卷第 37 题","note":"来源：语法复习 100 题 第 37 题（答案与解析为本站推导）"},{"id":"g38","fam":"f-conj","famName":"连词与逻辑","topic":"转折 but","stem":"My bedroom is small ______ comfortable.","opts":["and","or","but","for"],"key":2,"err":["and 表并列，与转折语义不符","or 表选择",null,"for 表原因"],"exp":"「小」和「舒适」是转折关系，用 but。","no":38,"src":"练习卷第 38 题","note":"来源：语法复习 100 题 第 38 题（答案与解析为本站推导）"},{"id":"g39","fam":"f-whq","famName":"疑问句","topic":"Why 问原因","stem":"— ______ is Jan's house so special? —Because it looks like a football.","opts":["What","Where","How","Why"],"key":3,"err":["What 问「什么」","Where 问地点","How 问方式",null],"exp":"答语 Because… 说明问原因，用 Why。","no":39,"src":"练习卷第 39 题","note":"来源：语法复习 100 题 第 39 题（答案与解析为本站推导）"},{"id":"g40","fam":"f-modal","famName":"情态动词","topic":"Can 提问","stem":"— ______ Sue paint pictures well? —Yes, she can.","opts":["Is","Does","Can","Are"],"key":2,"err":["Is 后面不能直接跟实义动词 paint","Does 提问答语应是 Yes, she does",null,"Are 与单数主语 Sue 不一致"],"exp":"答语 Yes, she can 说明问能力，用 Can。","no":40,"src":"练习卷第 40 题","note":"来源：语法复习 100 题 第 40 题（答案与解析为本站推导）"},{"id":"g41","fam":"f-agree","famName":"主谓一致","topic":"do experiments 三单","stem":"Mike often ______ experiments in the science labs.","opts":["do","does","is","are"],"key":1,"err":["do 与三单主语不一致",null,"is 后面不能接名词 experiments","are 与单数主语不一致"],"exp":"do experiments 是固定搭配；Mike 是三单，用 does。","no":41,"src":"练习卷第 41 题","note":"来源：语法复习 100 题 第 41 题（答案与解析为本站推导）"},{"id":"g42","fam":"f-pron","famName":"代词","topic":"物主代词 his","stem":"—Dad's birthday is coming! What's ______ favourite food? —Noodles.","opts":["your","her","his","its"],"key":2,"err":["your 指听话人","her 指女性",null,"its 指物"],"exp":"Dad's birthday 指爸爸，用 his。","no":42,"src":"练习卷第 42 题","note":"来源：语法复习 100 题 第 42 题（答案与解析为本站推导）"},{"id":"g43","fam":"f-prep","famName":"介词","topic":"日期前用 on","stem":"—Hey, Fu Xing. When is the PLA Day? —It's ______ 1st August.","opts":["in","to","at","on"],"key":3,"err":["in 接月份、年份","to 不表时间","at 接钟点",null],"exp":"具体日期（1st August）前用 on。","no":43,"src":"练习卷第 43 题","note":"来源：语法复习 100 题 第 43 题（答案与解析为本站推导）"},{"id":"g44","fam":"f-whq","famName":"疑问句","topic":"How much 问价格","stem":"— ______ are these oranges, Peter? —Seven yuan a kilo.","opts":["How much","How old","How many","How long"],"key":0,"err":[null,"How old 问年龄","How many 问可数数量","How long 问时长"],"exp":"答语 Seven yuan a kilo 是价格，用 How much。","no":44,"src":"练习卷第 44 题","note":"来源：语法复习 100 题 第 44 题（答案与解析为本站推导）"},{"id":"g45","fam":"f-modal","famName":"情态动词","topic":"Can 问能力","stem":"— ______ you play basketball, Mike? —No. But I am good at football.","opts":["Can","Need","Should","Must"],"key":0,"err":[null,"Need 不用于问能力","Should 问「应该」","Must 问「必须」"],"exp":"问「会不会打篮球」是问能力，用 Can。","no":45,"src":"练习卷第 45 题","note":"来源：语法复习 100 题 第 45 题（答案与解析为本站推导）"},{"id":"g46","fam":"f-conj","famName":"连词与逻辑","topic":"转折 but","stem":"Sometimes it is difficult for me to remember all the information, ______ Miss Baker helps me.","opts":["if","because","or","but"],"key":3,"err":["if 表条件","because 表原因，前后不是因果","or 表选择",null],"exp":"「信息多记不住」和「Baker 老师帮我」是转折，用 but。","no":46,"src":"练习卷第 46 题","note":"来源：语法复习 100 题 第 46 题（答案与解析为本站推导）"},{"id":"g47","fam":"f-therebe","famName":"there be 句型","topic":"there be 就近原则","stem":"—How many classes are there this afternoon, Wang Ming? —There ______ one PE and two English classes.","opts":["are","is","have","has"],"key":1,"err":["are 与最近的主语 one PE 不一致",null,"have 不能用于 there be 句型","has 是实义动词，不能用于 there be"],"exp":"there be 就近原则：离 be 最近的是 one PE (class)，单数，用 is。","no":47,"src":"练习卷第 47 题","note":"来源：语法复习 100 题 第 47 题（答案与解析为本站推导）"},{"id":"g48","fam":"f-agree","famName":"主谓一致","topic":"三单 cleans","stem":"—Is your brother's room clean and tidy? —Sure! He ______ his room every day.","opts":["clean","cleans","cleaned","will clean"],"key":1,"err":["clean 没变三单",null,"cleaned 是过去时","will clean 是将来时"],"exp":"every day 表经常，一般现在时；主语 He 三单，clean 加 s。","no":48,"src":"练习卷第 48 题","note":"来源：语法复习 100 题 第 48 题（答案与解析为本站推导）"},{"id":"g49","fam":"f-verb","famName":"动词搭配","topic":"let sb do","stem":"—What is your music teacher like? —He is excellent. He lets us ______ all kinds of interesting instruments.","opts":["playing","plays","play","to play"],"key":2,"err":["playing 不用于 let 的宾补","plays 是三单形式",null,"to play 多了 to，let 后不用不定式"],"exp":"let sb do sth，宾补用动词原形 play。","no":49,"src":"练习卷第 49 题","note":"来源：语法复习 100 题 第 49 题（答案与解析为本站推导）"},{"id":"g50","fam":"f-pron","famName":"代词","topic":"物主代词 her","stem":"My sister is a fan of geography and ______ hobby is travelling.","opts":["its","their","her","his"],"key":2,"err":["its 指物","their 指复数",null,"his 指男性"],"exp":"My sister 是女孩，用 her。","no":50,"src":"练习卷第 50 题","note":"来源：语法复习 100 题 第 50 题（答案与解析为本站推导）"},{"id":"g51","fam":"f-noun","famName":"名词与冠词","topic":"some + 不可数","stem":"There is a banana and ______ milk on the table.","opts":["some","a","any","the"],"key":0,"err":[null,"a 只能用于可数名词单数","any 多用于否定句和疑问句","the 表特指，这里不是特指"],"exp":"milk 不可数，肯定句中「一些」用 some。","no":51,"src":"练习卷第 51 题","note":"来源：语法复习 100 题 第 51 题（答案与解析为本站推导）"},{"id":"g52","fam":"f-prep","famName":"介词","topic":"具体某天下午用 on","stem":"Lily and I often watch movies in the student center ______ Monday afternoons.","opts":["in","for","at","on"],"key":3,"err":["in 接月份、年份、季节","for 表时长","at 接钟点",null],"exp":"具体某天的下午（Monday afternoons）用 on。","no":52,"src":"练习卷第 52 题","note":"来源：语法复习 100 题 第 52 题（答案与解析为本站推导）"},{"id":"g53","fam":"f-conj","famName":"连词与逻辑","topic":"因果 so","stem":"Ms Gao always helps me work out problems, ______ I like her very much.","opts":["or","so","for","but"],"key":1,"err":["or 表选择",null,"for 表原因，语序反了","but 表转折"],"exp":"前句是原因（她总是帮我），后句是结果（我很喜欢她），用 so。","no":53,"src":"练习卷第 53 题","note":"来源：语法复习 100 题 第 53 题（答案与解析为本站推导）"},{"id":"g54","fam":"f-whq","famName":"疑问句","topic":"When 问时间","stem":"— ______ does Jason get up on weekdays? —At about 6:20.","opts":["What","Where","When","Why"],"key":2,"err":["What 问「什么」","Where 问地点",null,"Why 问原因"],"exp":"答语 At about 6:20 是时间，用 When。","no":54,"src":"练习卷第 54 题","note":"来源：语法复习 100 题 第 54 题（答案与解析为本站推导）"},{"id":"g55","fam":"f-modal","famName":"情态动词","topic":"Can 问能力","stem":"— ______ you swim? —Yes, I can. And I'm a good swimmer.","opts":["Can","May","Need","Must"],"key":0,"err":[null,"May 表许可或推测","Need 问「需要」","Must 问「必须」"],"exp":"答语 Yes, I can 说明问能力，用 Can。","no":55,"src":"练习卷第 55 题","note":"来源：语法复习 100 题 第 55 题（答案与解析为本站推导）"},{"id":"g56","fam":"f-agree","famName":"主谓一致","topic":"三单 makes","stem":"We all like our English teacher. He always ______ his classes interesting.","opts":["make","will make","made","makes"],"key":3,"err":["make 没变三单","will make 是将来时","made 是过去时",null],"exp":"always 表经常，一般现在时；主语 He 三单，make 加 s。","no":56,"src":"练习卷第 56 题","note":"来源：语法复习 100 题 第 56 题（答案与解析为本站推导）"},{"id":"g57","fam":"f-verb","famName":"动词搭配","topic":"enjoy doing","stem":"This is my aunt's piano. She enjoys ______ it very much.","opts":["playing","to play","play","plays"],"key":0,"err":[null,"to play 不用于 enjoy 后","play 缺 -ing","plays 是三单形式"],"exp":"enjoy doing sth 是固定搭配，用动名词。","no":57,"src":"练习卷第 57 题","note":"来源：语法复习 100 题 第 57 题（答案与解析为本站推导）"},{"id":"g58","fam":"f-comm","famName":"情景交际","topic":"提议的答语","stem":"—Hi, Lily. It's Ella's birthday soon. How about a surprise party for her? — ______","opts":["Thank you.","Good idea!","You're welcome!","Nice to meet you."],"key":1,"err":["Thank you 用于感谢",null,"You're welcome 用于回应感谢","Nice to meet you 用于初次见面"],"exp":"对方提议办惊喜派对，回答「好主意」最得体。","no":58,"src":"练习卷第 58 题","note":"来源：语法复习 100 题 第 58 题（答案与解析为本站推导）"},{"id":"g59","fam":"f-pron","famName":"代词","topic":"宾格 her","stem":"Miss Smith is very kind. We all like ______ .","opts":["him","her","it","them"],"key":1,"err":["him 指男性",null,"it 指物","them 指复数"],"exp":"Miss Smith 是女老师，like 后接宾格 her。","no":59,"src":"练习卷第 59 题","note":"来源：语法复习 100 题 第 59 题（答案与解析为本站推导）"},{"id":"g60","fam":"f-prep","famName":"介词","topic":"in the evening","stem":"I often talk about my school with my parents ______ the evening.","opts":["at","on","in","with"],"key":2,"err":["at 用于 at night，不用于 the evening","on 接具体某天的晚上",null,"with 表伴随"],"exp":"「在晚上」是 in the evening。","no":60,"src":"练习卷第 60 题","note":"来源：语法复习 100 题 第 60 题（答案与解析为本站推导）"},{"id":"g61","fam":"f-conj","famName":"连词与逻辑","topic":"转折 but","stem":"My bedroom is not very big ______ it's tidy.","opts":["so","or","but","because"],"key":2,"err":["so 表结果","or 表选择",null,"because 表原因"],"exp":"「不大」和「整洁」是转折，用 but。","no":61,"src":"练习卷第 61 题","note":"来源：语法复习 100 题 第 61 题（答案与解析为本站推导）"},{"id":"g62","fam":"f-agree","famName":"主谓一致","topic":"复数主语 are","stem":"Lily and I ______ good friends. We often help each other.","opts":["be","is","am","are"],"key":3,"err":["be 是原形，不能直接作谓语","is 用于单数","am 只用于 I",null],"exp":"Lily and I 是复数主语，be 动词用 are。","no":62,"src":"练习卷第 62 题","note":"来源：语法复习 100 题 第 62 题（答案与解析为本站推导）"},{"id":"g63","fam":"f-pron","famName":"代词","topic":"名词性物主代词 mine","stem":"—Ann, whose book is this? —It's ______ . It has my name on it.","opts":["my","mine","your","yours"],"key":1,"err":["my 后面必须接名词",null,"your 指「你的」，与「书上写我的名字」矛盾","yours 指「你的」，同样矛盾"],"exp":"It's ___ 后面没有名词，用名词性物主代词 mine。","no":63,"src":"练习卷第 63 题","note":"来源：语法复习 100 题 第 63 题（答案与解析为本站推导）"},{"id":"g64","fam":"f-modal","famName":"情态动词","topic":"Can I 请求许可","stem":"— ______ I borrow your notebook, Judy? —Sure! I can lend it to you.","opts":["Can","Need","Must","Should"],"key":0,"err":[null,"Need 不用于请求许可","Must 不用于请求许可","Should 问「应该」"],"exp":"请求借东西用 Can I…?，答语 Sure 表示许可。","no":64,"src":"练习卷第 64 题","note":"来源：语法复习 100 题 第 64 题（答案与解析为本站推导）"},{"id":"g65","fam":"f-agree","famName":"主谓一致","topic":"复数主语 go","stem":"My friends and I often ______ running near the lake.","opts":["goes","going","will go","go"],"key":3,"err":["goes 与复数主语不一致","going 不能单独作谓语","will go 是将来时",null],"exp":"often 表经常，一般现在时；My friends and I 是复数主语，用原形 go；go running 是「去跑步」。","no":65,"src":"练习卷第 65 题","note":"来源：语法复习 100 题 第 65 题（答案与解析为本站推导）"},{"id":"g66","fam":"f-tense","famName":"时态与动词形式","topic":"助动词后原形","stem":"— Tina, do you ______ a dictionary? — Yes, I do.","opts":["has","have","had","having"],"key":1,"err":["has 是三单形式",null,"had 是过去式","having 是现在分词"],"exp":"do 是助动词，后面动词用原形 have。","no":66,"src":"练习卷第 66 题","note":"来源：语法复习 100 题 第 66 题（答案与解析为本站推导）"},{"id":"g67","fam":"f-agree","famName":"主谓一致","topic":"状态动词三单 likes","stem":"Jim ______ art class. He is interested in painting.","opts":["like","is liking","likes","liked"],"key":2,"err":["like 是原形，与三单主语不一致","is liking 状态动词一般不用进行时",null,"liked 是过去时"],"exp":"like 是状态动词，一般不用进行时；Jim 是三单，用 likes。","no":67,"src":"练习卷第 67 题","note":"来源：语法复习 100 题 第 67 题（答案与解析为本站推导）"},{"id":"g68","fam":"f-whq","famName":"疑问句","topic":"How many","stem":"— ______ students are there in your class? —Forty-one.","opts":["How much","How old","How often","How many"],"key":3,"err":["How much 问价格或不可数数量","How old 问年龄","How often 问频率",null],"exp":"students 是可数名词复数，问数量用 How many。","no":68,"src":"练习卷第 68 题","note":"来源：语法复习 100 题 第 68 题（答案与解析为本站推导）"},{"id":"g69","fam":"f-verb","famName":"动词搭配","topic":"Let’s + 原形","stem":"I'm not sure about the answer. Let's ______ our textbooks.","opts":["check","checks","checking","checked"],"key":0,"err":[null,"checks 是三单形式","checking 不能单独作谓语","checked 是过去式"],"exp":"Let's do sth 是固定句型，用动词原形。","no":69,"src":"练习卷第 69 题","note":"来源：语法复习 100 题 第 69 题（答案与解析为本站推导）"},{"id":"g70","fam":"f-comm","famName":"情景交际","topic":"提议的答语","stem":"—Hey, we can have a birthday party for him. — ______ .","opts":["That's a good idea","Nice to meet you","You're welcome","The same to you"],"key":0,"err":[null,"Nice to meet you 用于初次见面","You're welcome 用于回应感谢","The same to you 用于回应祝愿"],"exp":"对方提议开生日派对，回答「好主意」最得体。","no":70,"src":"练习卷第 70 题","note":"来源：语法复习 100 题 第 70 题（答案与解析为本站推导）"},{"id":"g71","fam":"f-pron","famName":"代词","topic":"物主代词 his","stem":"My brother likes sports and ______ favourite subject is PE.","opts":["their","his","your","her"],"key":1,"err":["their 指复数",null,"your 指听话人","her 指女性"],"exp":"My brother 是男孩，用 his。","no":71,"src":"练习卷第 71 题","note":"来源：语法复习 100 题 第 71 题（答案与解析为本站推导）"},{"id":"g72","fam":"f-pron","famName":"代词","topic":"主格 They","stem":"Darren and Mike know each other very well. ______ are good friends.","opts":["I","He","She","They"],"key":3,"err":["I 指说话人","He 指单数","She 指单数女性",null],"exp":"Darren and Mike 是两个人，用主格 They。","no":72,"src":"练习卷第 72 题","note":"来源：语法复习 100 题 第 72 题（答案与解析为本站推导）"},{"id":"g73","fam":"f-prep","famName":"介词","topic":"at weekends","stem":"I often talk about my school day with my parents ______ weekends.","opts":["in","for","at","of"],"key":2,"err":["in 不用于周末","for 表时长",null,"of 表所属"],"exp":"「在周末」英式表达是 at weekends。","no":73,"src":"练习卷第 73 题","note":"来源：语法复习 100 题 第 73 题（答案与解析为本站推导）"},{"id":"g74","fam":"f-noun","famName":"名词与冠词","topic":"不定冠词 an","stem":"Liu Wei is a good singer and songwriter. He is also ______ excellent piano player.","opts":["a","an","the","/"],"key":1,"err":["a 用于辅音音素开头",null,"the 表特指，这里是「一位」","/ 零冠词不能用于可数名词单数"],"exp":"excellent 以元音音素开头，用 an。","no":74,"src":"练习卷第 74 题","note":"来源：语法复习 100 题 第 74 题（答案与解析为本站推导）"},{"id":"g75","fam":"f-prep","famName":"介词","topic":"方位介词 behind","stem":"—Mum, where is my basketball? —It's ______ the door.","opts":["under","between","behind","on"],"key":2,"err":["under 是「在……下面」","between 是「在两者之间」",null,"on 是「在……上面」"],"exp":"篮球「在门后面」，用 behind the door。","no":75,"src":"练习卷第 75 题","note":"来源：语法复习 100 题 第 75 题（答案与解析为本站推导）"},{"id":"g76","fam":"f-whq","famName":"疑问句","topic":"Who 问人","stem":"— ______ do you often play chess with, David? — My grandpa.","opts":["What","Where","When","Who"],"key":3,"err":["What 问物","Where 问地点","When 问时间",null],"exp":"答语 My grandpa 是人，问「和谁」用 Who。","no":76,"src":"练习卷第 76 题","note":"来源：语法复习 100 题 第 76 题（答案与解析为本站推导）"},{"id":"g77","fam":"f-conj","famName":"连词与逻辑","topic":"转折 but","stem":"I want to go skiing with you ______ I have no time.","opts":["and","but","because","so"],"key":1,"err":["and 表并列，与语义相反",null,"because 表原因","so 表结果"],"exp":"「想和你去滑雪」和「没时间」是转折，用 but。","no":77,"src":"练习卷第 77 题","note":"来源：语法复习 100 题 第 77 题（答案与解析为本站推导）"},{"id":"g78","fam":"f-agree","famName":"主谓一致","topic":"复数主语 are","stem":"My classmates ______ very nice and we often have fun together.","opts":["am","is","are","be"],"key":2,"err":["am 只用于 I","is 用于单数",null,"be 是原形，不能直接作谓语"],"exp":"My classmates 是复数，be 动词用 are。","no":78,"src":"练习卷第 78 题","note":"来源：语法复习 100 题 第 78 题（答案与解析为本站推导）"},{"id":"g79","fam":"f-agree","famName":"主谓一致","topic":"三单 cooks","stem":"Kate likes cooking. She often ______ delicious food in her free time.","opts":["cooks","cook","cooking","to cook"],"key":0,"err":[null,"cook 没变三单","cooking 不能单独作谓语","to cook 是不定式"],"exp":"often 表经常，一般现在时；主语 She 三单，cook 加 s。","no":79,"src":"练习卷第 79 题","note":"来源：语法复习 100 题 第 79 题（答案与解析为本站推导）"},{"id":"g80","fam":"f-modal","famName":"情态动词","topic":"Can I 请求许可","stem":"— ______ I join the volunteer group? — Of course, you can.","opts":["Do","Must","Can","Need"],"key":2,"err":["Do 提问不表示请求许可","Must 问「必须」",null,"Need 问「需要」"],"exp":"请求加入志愿队用 Can I…?，答语 you can 也提示用 Can。","no":80,"src":"练习卷第 80 题","note":"来源：语法复习 100 题 第 80 题（答案与解析为本站推导）"},{"id":"g81","fam":"f-agree","famName":"主谓一致","topic":"has got","stem":"My sister is very happy because she ______ a new bike.","opts":["has got","have got","is","are"],"key":0,"err":[null,"have got 与三单主语不一致","is 不能表示「拥有」","are 与单数主语不一致"],"exp":"主语 My sister 是三单，have got 用 has got。","no":81,"src":"练习卷第 81 题","note":"来源：语法复习 100 题 第 81 题（答案与解析为本站推导）"},{"id":"g82","fam":"f-therebe","famName":"there be 句型","topic":"there be 复数","stem":"There ______ lots of flowers in my house. They look very beautiful.","opts":["is","are","has","have"],"key":1,"err":["is 用于单数",null,"has 不能用于 there be 句型","have 不能用于 there be 句型"],"exp":"lots of flowers 是复数，there be 用 are。","no":82,"src":"练习卷第 82 题","note":"来源：语法复习 100 题 第 82 题（答案与解析为本站推导）"},{"id":"g83","fam":"f-pron","famName":"代词","topic":"物主代词 Her","stem":"—What's Emma's full name? — ______ full name is Emma Miller.","opts":["My","Her","Your","Their"],"key":1,"err":["My 指「我的」",null,"Your 指「你的」","Their 指复数"],"exp":"Emma 是女孩，full name 前用 Her。","no":83,"src":"练习卷第 83 题","note":"来源：语法复习 100 题 第 83 题（答案与解析为本站推导）"},{"id":"g84","fam":"f-prep","famName":"介词","topic":"方位介词 behind","stem":"—I can't find Peter in the room. —Shh… He is ______ the door.","opts":["on","in","under","behind"],"key":3,"err":["on 是「在……上面」","in 是「在……里面」，藏不进实心门板","under 是「在……下面」",null],"exp":"Peter「在门后面」躲着，用 behind the door。","no":84,"src":"练习卷第 84 题","note":"来源：语法复习 100 题 第 84 题（答案与解析为本站推导）"},{"id":"g85","fam":"f-whq","famName":"疑问句","topic":"How many","stem":"— ______ pencils do you have in your pencil box? —Five.","opts":["How many","How often","How much","How old"],"key":0,"err":[null,"How often 问频率","How much 问价格或不可数","How old 问年龄"],"exp":"pencils 是可数名词复数，问数量用 How many。","no":85,"src":"练习卷第 85 题","note":"来源：语法复习 100 题 第 85 题（答案与解析为本站推导）"},{"id":"g86","fam":"f-pron","famName":"代词","topic":"指示代词 those","stem":"—Sally, are ______ tomato plants over there? —No, they aren't. They are carrot plants.","opts":["that","this","those","these"],"key":2,"err":["that 是单数","this 是近处单数",null,"these 是近处复数"],"exp":"over there 指远处，tomato plants 是复数，用 those。","no":86,"src":"练习卷第 86 题","note":"来源：语法复习 100 题 第 86 题（答案与解析为本站推导）"},{"id":"g87","fam":"f-agree","famName":"主谓一致","topic":"复数主语 are","stem":"The books ______ my mother's. She reads a lot.","opts":["is","am","are","be"],"key":2,"err":["is 用于单数","am 只用于 I",null,"be 是原形"],"exp":"The books 是复数，be 动词用 are。","no":87,"src":"练习卷第 87 题","note":"来源：语法复习 100 题 第 87 题（答案与解析为本站推导）"},{"id":"g88","fam":"f-agree","famName":"主谓一致","topic":"三单 plays","stem":"My sister ______ the guitar every day after school.","opts":["play","plays","is playing","are playing"],"key":1,"err":["play 没变三单",null,"is playing 是现在进行时，与 every day 冲突","are playing 主语单数且时态冲突"],"exp":"every day 表经常，一般现在时；My sister 三单，play 加 s。","no":88,"src":"练习卷第 88 题","note":"来源：语法复习 100 题 第 88 题（答案与解析为本站推导）"},{"id":"g89","fam":"f-verb","famName":"动词搭配","topic":"spend time doing","stem":"My parents often spend their weekends ______ in the park.","opts":["walk","to walk","walked","walking"],"key":3,"err":["walk 不能直接接在 spend 后作补语","to walk 不用于 spend… 结构","walked 是过去式",null],"exp":"spend time doing sth 是固定搭配，用动名词。","no":89,"src":"练习卷第 89 题","note":"来源：语法复习 100 题 第 89 题（答案与解析为本站推导）"},{"id":"g90","fam":"f-comm","famName":"情景交际","topic":"近况答语","stem":"—Hi, Anna. How are you? — ______ . Thanks.","opts":["I'm fine","Good morning","You are welcome","I'm sorry"],"key":0,"err":[null,"Good morning 是问候，不是回答近况","You are welcome 用于回应感谢","I'm sorry 用于道歉"],"exp":"How are you? 问近况，答 I'm fine. Thanks.","no":90,"src":"练习卷第 90 题","note":"来源：语法复习 100 题 第 90 题（答案与解析为本站推导）"},{"id":"g91","fam":"f-pron","famName":"代词","topic":"主格 She","stem":"— Are you Ms. Chen? — No, I'm not. ______ is in the office.","opts":["He","She","It","They"],"key":1,"err":["He 指男性",null,"It 指物","They 指复数"],"exp":"Ms. Chen 是女性，指「她在办公室」用主格 She。","no":91,"src":"练习卷第 91 题","note":"来源：语法复习 100 题 第 91 题（答案与解析为本站推导）"},{"id":"g92","fam":"f-prep","famName":"介词","topic":"钟点前用 at","stem":"—Betty, what time is your art lesson? —I have art ______ twenty past ten on Wednesday.","opts":["at","on","in","for"],"key":0,"err":[null,"on 接具体某天","in 接月份、年份、季节","for 表时长"],"exp":"twenty past ten 是具体钟点，用 at。","no":92,"src":"练习卷第 92 题","note":"来源：语法复习 100 题 第 92 题（答案与解析为本站推导）"},{"id":"g93","fam":"f-conj","famName":"连词与逻辑","topic":"转折 but","stem":"The weather was bad, ______ we had a good time in the park.","opts":["so","and","but","or"],"key":2,"err":["so 表结果","and 表并列",null,"or 表选择"],"exp":"「天气不好」和「玩得开心」是转折，用 but。","no":93,"src":"练习卷第 93 题","note":"来源：语法复习 100 题 第 93 题（答案与解析为本站推导）"},{"id":"g94","fam":"f-whq","famName":"疑问句","topic":"how 问方式","stem":"—Mary, ______ do you save a document? —I click \"save\", and write a name for it.","opts":["when","how","what","where"],"key":1,"err":["when 问时间",null,"what 问「什么」","where 问地点"],"exp":"答语描述操作步骤（点保存、写名字），问方式用 how。","no":94,"src":"练习卷第 94 题","note":"来源：语法复习 100 题 第 94 题（答案与解析为本站推导）"},{"id":"g95","fam":"f-pron","famName":"代词","topic":"指示代词 Those","stem":"—Who are the boy and the girl over there? — ______ are Tony's cousins.","opts":["This","That","These","Those"],"key":3,"err":["This 指近处单数","That 指远处单数","These 指近处复数",null],"exp":"over there 指远处，the boy and the girl 是两个人，用 Those。","no":95,"src":"练习卷第 95 题","note":"来源：语法复习 100 题 第 95 题（答案与解析为本站推导）"},{"id":"g96","fam":"f-agree","famName":"主谓一致","topic":"三单 stands","stem":"The teacher often ______ in the front of the classroom.","opts":["stand","stands","standing","is standing"],"key":1,"err":["stand 没变三单",null,"standing 不能单独作谓语","is standing 是现在进行时，与 often 冲突"],"exp":"often 表经常，一般现在时；The teacher 三单，stand 加 s。","no":96,"src":"练习卷第 96 题","note":"来源：语法复习 100 题 第 96 题（答案与解析为本站推导）"},{"id":"g97","fam":"f-therebe","famName":"there be 句型","topic":"there be 否定","stem":"Lucy, there ______ any orange juice in the fridge. Let's get some.","opts":["is","are","isn't","aren't"],"key":2,"err":["is 是肯定，与「去买一些」矛盾","are 用于复数，juice 不可数",null,"aren't 用于复数，juice 不可数"],"exp":"orange juice 不可数，用 is；Let's get some 说明现在没有，用否定 isn't。","no":97,"src":"练习卷第 97 题","note":"来源：语法复习 100 题 第 97 题（答案与解析为本站推导）"},{"id":"g98","fam":"f-tense","famName":"时态与动词形式","topic":"现在进行时","stem":"Look at the photo of my brother Mike. He ______ happily in the sun.","opts":["lie","lies","lying","is lying"],"key":3,"err":["lie 是原形，缺 be 动词","lies 是一般现在时，不表示画面中正在发生","lying 缺 be 动词，不能单独作谓语",null],"exp":"Look at the photo… 描述照片里正在发生的画面，用现在进行时 is lying。","no":98,"src":"练习卷第 98 题","note":"来源：语法复习 100 题 第 98 题（答案与解析为本站推导）"},{"id":"g99","fam":"f-pron","famName":"代词","topic":"宾格 him","stem":"My grandpa's birthday is coming. I want to give ______ a mobile phone.","opts":["him","her","it","them"],"key":0,"err":[null,"her 指女性","it 指物","them 指复数"],"exp":"give sb sth 中 sb 用宾格；grandpa 是男性，用 him。","no":99,"src":"练习卷第 99 题","note":"来源：语法复习 100 题 第 99 题（答案与解析为本站推导）"},{"id":"g100","fam":"f-whq","famName":"疑问句","topic":"whose 问所属","stem":"—Mike, ______ pencil case is it? —It's Lily's. Her pencil case is red.","opts":["where","when","why","whose"],"key":3,"err":["where 问地点","when 问时间","why 问原因",null],"exp":"答语 It's Lily's 回答「是谁的」，问所有格用 whose。","no":100,"src":"练习卷第 100 题","note":"来源：语法复习 100 题 第 100 题（答案与解析为本站推导）"}],"round":["g1","g2","g3","g4","g5","g6","g7","g8","g9","g10","g11","g12","g13","g14","g15","g16","g17","g18","g19","g20","g21","g22","g23","g24","g25","g26","g27","g28","g29","g30","g31","g32","g33","g34","g35","g36","g37","g38","g39","g40","g41","g42","g43","g44","g45","g46","g47","g48","g49","g50","g51","g52","g53","g54","g55","g56","g57","g58","g59","g60","g61","g62","g63","g64","g65","g66","g67","g68","g69","g70","g71","g72","g73","g74","g75","g76","g77","g78","g79","g80","g81","g82","g83","g84","g85","g86","g87","g88","g89","g90","g91","g92","g93","g94","g95","g96","g97","g98","g99","g100"],"fams":[{"id":"f-pron","name":"代词","note":"人称代词、物主代词、指示代词、不定代词","ids":["g1","g13","g18","g25","g26","g36","g42","g50","g59","g63","g71","g72","g83","g86","g91","g95","g99"]},{"id":"f-agree","name":"主谓一致","note":"第三人称单数、复数主语、be 动词","ids":["g8","g10","g32","g41","g48","g56","g62","g65","g67","g78","g79","g81","g87","g88","g96"]},{"id":"f-whq","name":"疑问句","note":"特殊疑问词选择 + 一般疑问句助动词","ids":["g4","g6","g11","g30","g39","g44","g54","g68","g76","g85","g94","g100"]},{"id":"f-prep","name":"介词","note":"时间介词 in/on/at、方位介词、固定搭配","ids":["g2","g19","g21","g37","g43","g52","g60","g73","g75","g84","g92"]},{"id":"f-conj","name":"连词与逻辑","note":"but / so / or / because 判断前后句关系","ids":["g5","g22","g23","g28","g38","g46","g53","g61","g77","g93"]},{"id":"f-noun","name":"名词与冠词","note":"a/an/the、名词所有格、数词与数量表达","ids":["g14","g15","g16","g17","g24","g29","g51","g74"]},{"id":"f-modal","name":"情态动词","note":"can / must / need / should，提问与答语","ids":["g3","g40","g45","g55","g64","g80"]},{"id":"f-verb","name":"动词搭配","note":"decide to do / enjoy doing / let sb do / spend time doing","ids":["g20","g35","g49","g57","g69","g89"]},{"id":"f-therebe","name":"there be 句型","note":"就近原则、单复数、否定与疑问","ids":["g7","g27","g47","g82","g97"]},{"id":"f-comm","name":"情景交际","note":"答语得体性与提议回应","ids":["g12","g58","g70","g90"]},{"id":"f-tense","name":"时态与动词形式","note":"现在进行 / 一般现在 / 助动词后原形","ids":["g9","g66","g98"]},{"id":"f-word","name":"词汇辨析","note":"语境选词：notebook / lonely / nod","ids":["g31","g33","g34"]}],"letters":"ABCD","storeKey":"yq-gram100-v1","gameKey":"yq-arena-v1","storeNote":"结果存在这台设备的浏览器里，学情数据页单独统计这一块。","sourceLabel":"语法闯关","prefix":"g100","runSize":6,"mixSize":20,"xpPer":12,"xpFix":5,"xpRep":2};
   var LET = BANK.letters;
-  // 同一页可以挂两个题库：所有 DOM id 带前缀，互不串
-  var PFX = BANK.prefix || 'qz';
+  var PFX = BANK.prefix || 'g100';
+  var LS_GAME = BANK.gameKey;
+  var LS_HIST = BANK.storeKey;
+  var TOTAL = BANK.questions.length;
+  var ZONES = BANK.fams;
+  var RUN_SIZE = BANK.runSize;
+  var MIX_SIZE = BANK.mixSize;
+  var XP_OK = BANK.xpPer;
+  var XP_FIX = BANK.xpFix;
+  var XP_REP = BANK.xpRep;
+  var SESSION_START = Date.now();
+  var RM = false;
+  try { RM = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch(e){}
+
   var Q = {};
   BANK.questions.forEach(function(q){ Q[q.id] = q; });
 
-  var root = document.getElementById(PFX + '-body');
-  var dots = document.getElementById(PFX + '-dots');
-  var countEl = document.getElementById(PFX + '-count');
-  var resEl = document.getElementById(PFX + '-result');
-  var cardEl = document.getElementById(PFX + '-card');
-  if (!root) return;
+  var stage = document.getElementById(PFX + '-body');
+  var hudEl = document.getElementById('arena-hud');
+  var sndEl = document.getElementById('arena-snd');
+  if (!stage || !hudEl) return;
 
-  var LS = BANK.storeKey;
-  // 结果页措辞：真题页叫「族」，练习卷叫「类」——两套分类不是一回事，不能都叫族
-  var UNIT = BANK.famUnit || '族';
-  // lastMode / lastFam 记住这次点的范围，「再练一轮」重开同一范围，
-  // 不能把「词汇辨析 3 题」练完又一下压整套 100 题。
-  var state = { queue: [], idx: 0, answers: [], mode: 'round', famLabel: '' };
+  /* ---------- 档位：阈值由总题数派生 ---------- */
+  var MAXCORE = TOTAL * XP_OK;
+  var RANKS = [
+    { n: '语法学徒', xp: 0 },
+    { n: '语法新兵', xp: Math.round(MAXCORE * 0.15) },
+    { n: '语法巧手', xp: Math.round(MAXCORE * 0.40) },
+    { n: '语法精锐', xp: Math.round(MAXCORE * 0.65) },
+    { n: '语法大师', xp: Math.round(MAXCORE * 0.85) },
+    { n: '语法宗师', xp: MAXCORE, full: true }
+  ];
 
-  /* ---------- 存储：只记族级正确率 ---------- */
-  function load() {
-    try { return JSON.parse(localStorage.getItem(LS)) || { rounds: [], fam: {} }; }
-    catch(e){ return { rounds: [], fam: {} }; }
+  /* ---------- 存档 ---------- */
+  function blank(){ return { v:1, lit:{}, first:{}, xp:0, bestCombo:0, boss:0, sound:1 }; }
+  function load(){
+    try {
+      var o = JSON.parse(localStorage.getItem(LS_GAME));
+      if (o && typeof o === 'object') return o;
+    } catch(e){}
+    return blank();
   }
-  function save(o){ try { if (LS) localStorage.setItem(LS, JSON.stringify(o)); } catch(e){} }
+  var G = load();
+  G.lit = G.lit || {}; G.first = G.first || {};
+  if (typeof G.xp !== 'number') G.xp = 0;
+  if (typeof G.bestCombo !== 'number') G.bestCombo = 0;
+  if (G.sound === undefined) G.sound = 1;
+  function saveG(){ try { localStorage.setItem(LS_GAME, JSON.stringify(G)); } catch(e){} }
 
-  /* ---------- 渲染 ---------- */
+  function litN(){
+    var n = 0;
+    for (var k in G.lit) { if (G.lit[k] && Q[k]) n++; }
+    return n;
+  }
+  function zoneLit(z){
+    var n = 0;
+    z.ids.forEach(function(id){ if (G.lit[id]) n++; });
+    return n;
+  }
+  function zonesStarted(){
+    var n = 0;
+    ZONES.forEach(function(z){ if (zoneLit(z) > 0) n++; });
+    return n;
+  }
+  /* 终章解锁条件：点亮 30% 的题。原方案「每区至少 1 题」要 12 局才开得出来，
+     第一周根本见不到；按总量 30% 大约 4~5 局，既够远也够得着。 */
+  var BOSS_AT = Math.round(TOTAL * 0.3);
+  var BOSS_PASS = 0.8;   // 终章通过线：一遍过 80%
+
+  function rankInfo(){
+    var lit = litN(), i = 0;
+    for (var k = 0; k < RANKS.length; k++) {
+      var r = RANKS[k];
+      if (r.full) { if (lit >= TOTAL) i = k; }
+      else if (G.xp >= r.xp) i = k;
+    }
+    var cur = RANKS[i];
+    var nx = RANKS[Math.min(i + 1, RANKS.length - 1)];
+    var pct = 0, hint = '';
+    if (cur.full) {
+      pct = 100; hint = '全部 ' + TOTAL + ' 个语法点已点亮';
+    } else if (nx.full) {
+      pct = Math.round((lit / TOTAL) * 100);
+      hint = '再点亮 <b>' + (TOTAL - lit) + '</b> 题晋升「' + nx.n + '」';
+    } else {
+      pct = Math.round(((G.xp - cur.xp) / (nx.xp - cur.xp)) * 100);
+      hint = '再 <b>' + (nx.xp - G.xp) + '</b> XP 晋升「' + nx.n + '」';
+    }
+    return { i: i, cur: cur, pct: Math.max(0, Math.min(100, pct)), hint: hint };
+  }
+
+  function renderHUD(){
+    var rk = rankInfo(), lit = litN();
+    var litPct = Math.round((lit / TOTAL) * 100);   // 条 = 点亮进度；段位进度只在文案里
+    hudEl.innerHTML =
+      '<div class="hud-rank">' +
+        '<span class="hr-ico">' + (rk.i + 1) + '</span>' +
+        '<span class="hr-main"><b>' + esc(rk.cur.n) + '</b><small>' + rk.hint + '</small></span>' +
+      '</div>' +
+      '<div class="hud-meter">' +
+        '<div class="hm-top"><span>已点亮 <b>' + lit + '</b> / ' + TOTAL + '</span><span>' + litPct + '%</span></div>' +
+        '<div class="hm-bar"><i style="width:' + litPct + '%"></i></div>' +
+      '</div>';
+  }
+
+  /* ---------- 小工具 ---------- */
   function esc(s){
     return String(s).replace(/[&<>"']/g, function(c){
       return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
     });
   }
-  // 题干里的连续下划线 → 加宽的空位；换行保留
-  function stemHTML(s){
-    return esc(s).replace(/_{2,}/g, '<u></u>');
+  function stemHTML(s){ return esc(s).replace(/_{2,}/g, '<u></u>'); }
+  function shuffle(a){
+    a = a.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
   }
-  // 题源：真题卷给出「年份 第 N 题」，练习卷给出「练习卷第 N 题」
-  function srcText(q){ return q.src || ''; }
-  function srcNote(q){ return q.note || ''; }
+  function expHTML(q){
+    return q.exp ? '<div class="q-exp"><b>解析</b>' + esc(q.exp) + '</div>' : '';
+  }
+  function srcHTML(q){
+    return '<div class="q-src">考点：' + esc(q.topic) + '　' + esc(q.note || '') + '</div>';
+  }
 
-  function renderDots(){
-    var n = state.queue.length;
+  /* ---------- 音效：WebAudio 合成，不加载素材 ---------- */
+  var AC = null;
+  function ac(){
+    if (AC) return AC;
+    try {
+      var C = window.AudioContext || window.webkitAudioContext;
+      if (!C) return null;
+      AC = new C();
+    } catch(e){ AC = null; }
+    return AC;
+  }
+  function beep(f, delay, dur, type, vol){
+    var c = ac(); if (!c) return;
+    try {
+      var t0 = c.currentTime + delay;
+      var o = c.createOscillator(), g = c.createGain();
+      o.type = type || 'sine';
+      o.frequency.setValueAtTime(f, t0);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.linearRampToValueAtTime(vol || 0.05, t0 + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(g); g.connect(c.destination);
+      o.start(t0); o.stop(t0 + dur + 0.03);
+    } catch(e){}
+  }
+  function sfx(kind){
+    if (!G.sound) return;
+    if (kind === 'ok') { beep(660, 0, .09, 'sine', .05); beep(880, .07, .13, 'sine', .045); }
+    else if (kind === 'no') { beep(196, 0, .13, 'triangle', .05); beep(147, .1, .16, 'triangle', .04); }
+    else if (kind === 'fix') { beep(523, 0, .1, 'sine', .04); beep(784, .09, .14, 'sine', .04); }
+    else if (kind === 'combo') { beep(784, 0, .08, 'sine', .04); beep(988, .08, .08, 'sine', .04); beep(1175, .16, .15, 'sine', .04); }
+    else if (kind === 'win') { [523,659,784,1047].forEach(function(f, i){ beep(f, i * .09, .18, 'sine', .05); }); }
+  }
+  if (sndEl) {
+    sndEl.onclick = function(){
+      G.sound = G.sound ? 0 : 1;
+      saveG();
+      sndEl.setAttribute('aria-pressed', G.sound ? 'true' : 'false');
+      sndEl.textContent = G.sound ? '♪' : '♪';
+      if (G.sound) sfx('ok');
+    };
+    sndEl.setAttribute('aria-pressed', G.sound ? 'true' : 'false');
+  }
+
+  /* ---------- 星芒 ---------- */
+  function burst(btn){
+    if (!btn || RM) return;
+    var b = document.createElement('span');
+    b.className = 'burst';
+    for (var i = 0; i < 8; i++) {
+      var s = document.createElement('i');
+      var a = Math.random() * Math.PI * 2, r = 26 + Math.random() * 32;
+      s.style.setProperty('--bx', Math.round(Math.cos(a) * r) + 'px');
+      s.style.setProperty('--by', Math.round(Math.sin(a) * r) + 'px');
+      s.style.animationDelay = (Math.random() * 0.06) + 's';
+      b.appendChild(s);
+    }
+    btn.appendChild(b);
+    setTimeout(function(){ if (b.parentNode) b.parentNode.removeChild(b); }, 820);
+  }
+
+  /* ---------- 开局 ---------- */
+  var run = null;
+
+  function startRun(kind, famId){
+    var ids = [], label = '';
+    if (kind === 'zone') {
+      var z = null;
+      ZONES.forEach(function(x){ if (x.id === famId) z = x; });
+      if (!z) return;
+      var unlit = z.ids.filter(function(id){ return !G.lit[id]; });
+      var pool = unlit.length ? unlit : z.ids;
+      ids = shuffle(pool).slice(0, Math.min(RUN_SIZE, pool.length));
+      label = z.name;
+    } else if (kind === 'random') {
+      var all = BANK.questions.map(function(q){ return q.id; });
+      var un = all.filter(function(id){ return !G.lit[id]; });
+      var p2 = un.length ? un : all;
+      ids = shuffle(p2).slice(0, Math.min(MIX_SIZE, p2.length));
+      label = '随机 ' + MIX_SIZE + ' 题';
+    } else {
+      ids = shuffle(BANK.questions.map(function(q){ return q.id; })).slice(0, MIX_SIZE);
+      label = '终章 · 混合战场';
+    }
+    if (!ids.length) return;
+    run = {
+      kind: kind, famId: famId, label: label, plan: ids.length,
+      queue: ids.map(function(id){ return { id: id, retry: false, ans: null }; }),
+      idx: 0, firstOk: 0, fixed: 0, xp: 0, combo: 0, maxCombo: 0,
+      wrong: [], started: Date.now(), saved: false, rankBefore: rankInfo().i
+    };
+    renderQ();
+    try {
+      var shell = stage.closest('.arena') || stage;
+      shell.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' });
+    } catch(e){}
+  }
+
+  /* ---------- 答题界面 ---------- */
+  function dotsHTML(){
     var html = '';
-    for (var i = 0; i < n; i++) {
-      var a = state.answers[i];
-      var cls = 'qz-dot' + (a === undefined ? (i === state.idx ? ' on' : '') : (a.ok ? ' ok' : ' no'));
+    for (var i = 0; i < run.queue.length; i++) {
+      var e = run.queue[i], cls = 'run-dot';
+      if (e.ans) cls += e.ans.ok ? ' ok' : ' no';
+      else if (i === run.idx) cls += ' on';
+      else if (e.retry) cls += ' retry';
       html += '<span class="' + cls + '"></span>';
     }
-    dots.innerHTML = html;
-    countEl.textContent = '第 ' + Math.min(state.idx + 1, n) + ' / ' + n + ' 题';
+    return html;
   }
 
   function renderQ(){
-    var q = Q[state.queue[state.idx]];
-    if (!q) return renderResult();
-    renderDots();
+    if (!run) return renderMap();
+    var cur = run.queue[run.idx];
+    if (!cur) return renderResult();
+    var q = Q[cur.id];
+    if (!cur.ord) cur.ord = shuffle([0,1,2,3].slice(0, q.opts.length));
+    var ans = cur.ans;
+    var okD = cur.ord.indexOf(q.key);
+    var retryNote = cur.retry
+      ? '<div class="q-retry">这题刚才错过了 · 再答一次</div>' : '';
 
-    var rec = state.answers[state.idx];
-    var done = !!rec;
-    var optsHTML = q.opts.map(function(t, i){
-      var cls = 'qz-opt';
-      if (done) {
-        if (i === q.key) cls += ' right';
-        else if (i === rec.picked) cls += ' wrong';
-      } else if (rec && rec.picked === i) cls += ' picked';
-      return '<button class="' + cls + '" data-i="' + i + '"' + (done ? ' disabled' : '') + '>' +
-        '<span class="qz-opt-k">' + LET[i] + '</span><span>' + esc(t) + '</span></button>';
+    // 显示顺序 = cur.ord（打乱后的原下标）；判分与错因都按原下标找，别拿显示位当原下标
+    var optsHTML = cur.ord.map(function(orig, d){
+      var text = q.opts[orig], cls = 'q-opt', mark = '';
+      if (ans) {
+        if (orig === q.key) { cls += ' right'; mark = '✓'; }
+        else if (orig === ans.orig) { cls += ' wrong'; mark = '✕'; }
+      }
+      return '<button class="' + cls + '" data-d="' + d + '"' + (ans ? ' disabled' : '') + '>' +
+        '<span class="q-opt-k">' + LET[d] + '</span><span>' + esc(text) + '</span>' +
+        (mark ? '<span class="q-mark">' + mark + '</span>' : '') +
+      '</button>';
     }).join('');
 
-    var meta = '<span class="tag cat">' + esc(q.famName) + '</span>' +
-      (q.diff ? '<span class="tag ' + (q.diff === 'easy' ? 'easy' : q.diff === 'mid' ? 'mid' : 'hard') + '">' +
-        (q.diff === 'easy' ? '易' : q.diff === 'mid' ? '中' : '难') + '</span>' : '') +
-      '<span style="font-size:12px;color:var(--text-3);margin-left:auto">' + esc(srcText(q)) + '</span>';
-
-    var expHTML = q.exp ? '<div class="qz-exp"><b>解析</b>' + esc(q.exp) + '</div>' : '';
-
     var fb = '';
-    if (done) {
-      if (rec.ok) {
-        fb = '<div class="qz-fb ok"><div class="fb-h"><span class="mk">✓</span>对</div>' +
-          '正确答案 <b>' + LET[q.key] + '. ' + esc(q.opts[q.key]) + '</b>' + expHTML +
-          '<div class="qz-src">考点：' + esc(q.topic) + '　' + esc(srcNote(q)) + '</div></div>';
+    if (ans) {
+      if (ans.ok) {
+        fb = '<div class="q-fb ok" role="status" aria-live="polite"><div class="q-fb-h"><span class="mk">✓</span>' +
+          (cur.retry ? '补回来了' : '答对了') + '</div>' +
+          '正确答案 <b>' + LET[okD] + '. ' + esc(q.opts[q.key]) + '</b>' + expHTML(q) + srcHTML(q) + '</div>';
       } else {
-        // 关键：错因来自「你选的那一项」，不是笼统的「这题考什么」
-        var why = q.err[rec.picked];
-        fb = '<div class="qz-fb no"><div class="fb-h"><span class="mk">✗</span>错在动作，不在这题</div>' +
-          '<div style="margin-bottom:6px">你选了 <b>' + LET[rec.picked] + '. ' + esc(q.opts[rec.picked]) + '</b></div>' +
-          (why ? '<div style="margin-bottom:6px">→ <b>' + esc(why) + '</b></div>' : '') +
-          '<div>正确答案是 <b style="color:var(--ok)">' + LET[q.key] + '. ' + esc(q.opts[q.key]) + '</b></div>' + expHTML +
-          '<div class="qz-src">考点：' + esc(q.topic) + '　' + esc(srcNote(q)) + '</div></div>';
+        var why = q.err[ans.orig];
+        fb = '<div class="q-fb no" role="status" aria-live="polite"><div class="q-fb-h"><span class="mk">✕</span>差一点</div>' +
+          '你选了 <b>' + LET[ans.d] + '. ' + esc(q.opts[ans.orig]) + '</b>' +
+          (why ? '<div style="margin-top:5px">→ ' + esc(why) + '</div>' : '') +
+          '<div style="margin-top:7px">正确答案是 <b>' + LET[okD] + '. ' + esc(q.opts[q.key]) + '</b></div>' +
+          expHTML(q) + srcHTML(q) + '</div>';
       }
     }
 
-    var last = state.idx === state.queue.length - 1;
-    var bar = '<div class="qz-bar">' +
-      '<span class="qz-note">' + (done ? '错了就往下走，一轮结束看整体' : BANK.emptyHint) + '</span>' +
-          '<span class="qz-bar-r">' +
-        (done && !last ? '<button class="btn primary" id="' + PFX + '-next">下一题 →</button>' : '') +
-        (done && last ? '<button class="btn primary" id="' + PFX + '-finish">看结果</button>' : '') +
-      '</span></div>';
+    var comboHTML = run.combo >= 2
+      ? '<span class="combo' + (run.combo >= 4 ? ' hot' : '') + '">连击 x' + run.combo + '</span>' : '';
+    var last = run.idx === run.queue.length - 1;
+    var bar = '<div class="q-bar">' +
+      '<span class="q-bar-note">' + (ans
+        ? (ans.ok
+            ? (cur.retry ? '补对点亮了，但不算「一遍过」' : '点亮一个语法点 · 答对就往下走')
+            : '这题会隔几题回来一次，不用急着记住')
+        : '选一个，立即判分') + '</span>' +
+      (ans ? '<button class="abtn primary" id="arena-next">' + (last ? '看结算' : '下一题 →') + '</button>' : '') +
+    '</div>';
 
-    root.innerHTML = '<div class="qz-meta">' + meta + '</div>' +
-      '<div class="qz-stem">' + stemHTML(q.stem) + '</div>' +
-      '<div class="qz-opts">' + optsHTML + '</div>' + fb + bar;
-
-    root.querySelectorAll('.qz-opt').forEach(function(b){
-      b.onclick = function(){ pick(+b.dataset.i); };
-    });
-    var nx = document.getElementById(PFX + '-next');
-    if (nx) nx.onclick = function(){ state.idx++; renderQ(); };
-    var fin = document.getElementById(PFX + '-finish');
-    if (fin) fin.onclick = renderResult;
-  }
-
-  function pick(i){
-    var qi = state.idx;
-    if (state.answers[qi]) return;                 // 一题只能选一次
-    var q = Q[state.queue[qi]];
-    state.answers[qi] = { picked: i, ok: i === q.key };
-    renderQ();
-  }
-
-  /* ---------- 结果：按族归因 ---------- */
-  function renderResult(){
-    renderDots();
-    countEl.textContent = '已完成 ' + state.answers.filter(Boolean).length + ' / ' + state.queue.length;
-    // 出结果时把最后一题的题目卡收掉：否则结果上方还挂着「第 17 题」的题干与反馈，
-    // 读者会以为结果里那条红框是题目的一部分。
-    root.innerHTML = '';
-
-    var byFam = {};
-    state.answers.forEach(function(a, i){
-      if (!a) return;
-      var q = Q[state.queue[i]];
-      if (!byFam[q.fam]) byFam[q.fam] = { id: q.fam, name: q.famName, total: 0, ok: 0 };
-      byFam[q.fam].total++;
-      if (a.ok) byFam[q.fam].ok++;
-    });
-
-    var fams = Object.keys(byFam).map(function(k){ return byFam[k]; })
-      .sort(function(a, b){ return (a.ok / a.total) - (b.ok / b.total) || b.total - a.total; });
-
-    var totalN = fams.reduce(function(a, f){ return a + f.total; }, 0);
-    var okN = fams.reduce(function(a, f){ return a + f.ok; }, 0);
-    var weak = fams.filter(function(f){ return f.ok < f.total; });
-    var solid = fams.filter(function(f){ return f.ok === f.total; });
-
-    var famHTML = fams.map(function(f){
-      var rate = f.ok / f.total;
-      var cls = rate === 1 ? 'ok' : rate >= 0.5 ? 'mid' : 'no';
-      var meta = BANK.fams.find(function(x){ return x.id === f.id; });
-      // 「练这一族」点进去是把该族全部题排上（含本轮已做过的），
-      // 标签报的就该是这个数，不能报「本族还没做过的题数」——两者不一致就是骗人。
-      var all = meta ? meta.ids.length : f.total;
-      // 全对时不给练入口：诊断的目的是找到弱族，全对还催着练就是刷题。
-      var tail = rate === 1
-        ? '<span class="qz-fam-none">' + (all > f.total ? '本' + UNIT + '共 ' + all + ' 题，本轮已对' : '本' + UNIT + '已练完') + '</span>'
-        : '<a class="qz-fam-go" href="#" data-fam="' + f.id + '">练这一' + UNIT + '（' + all + ' 题）→</a>';
-      return '<div class="qz-fam">' +
-        '<span class="qz-fam-n">' + esc(f.name) + '</span>' +
-        '<span class="qz-fam-bar"><i class="' + cls + '" style="width:' + Math.round(rate * 100) + '%"></i></span>' +
-        '<span class="qz-fam-s">' + f.ok + '/' + f.total + '</span>' + tail +
-        '</div>';
-    }).join('');
-
-    var wrongHTML = state.answers.map(function(a, i){
-      if (!a || a.ok) return '';
-      var q = Q[state.queue[i]];
-      var why = q.err[a.picked];
-      return '<div class="qz-wrong-item"><b>' + esc(q.famName) + '</b> · ' + esc(q.src) + '：' +
-        '选了 <b>' + LET[a.picked] + '</b>，' + esc(why || '（无错因标注）') + '</div>';
-    }).join('');
-
-    var head = totalN === 0
-      ? '<div class="qz-res-top"><span class="qz-res-n">—</span></div><div class="qz-res-sub">还没做题。</div>'
-      : '<div class="qz-res-top">' +
-          '<span class="qz-res-n">' + okN + '<small>/' + totalN + '</small></span>' +
-          '<span class="qz-res-l">' + (okN === totalN ? '全对' : weak.length + ' 个' + UNIT + '有错') + '</span>' +
-        '</div>' +
-        '<div class="qz-res-sub">' +
-          (okN === totalN
-            ? BANK.allOkText || '这一轮全对。换成下一组题再验一次——同一族换一年还能全对，才算掌握。'
-            : '按' + UNIT + '正确率从低到高排。<b>只练有错的' + UNIT + '</b>，全对的' + UNIT + '不用重做。') +
-        '</div>';
-
-    resEl.innerHTML = '<div class="card qz-res">' + head +
-      (totalN ? '<div style="margin-bottom:6px">' + famHTML + '</div>' : '') +
-      (wrongHTML ? '<div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border)">' +
-        '<div style="font-size:13px;font-weight:700;margin-bottom:4px">这一轮的错题</div>' + wrongHTML + '</div>' : '') +
-      '<div class="qz-bar"><span class="qz-note">' + (LS ? (BANK.storeNote || '结果只存在这台设备的浏览器里，不上传。') : '本页不记练习记录。') + '</span>' +
-      '<span class="qz-bar-r"><button class="btn" id="' + PFX + '-again">再练一轮</button></span></div>' +
+    stage.innerHTML =
+      '<div class="run-top">' +
+        '<span class="run-zone">' + esc(run.label) + '</span>' +
+        '<span class="run-dots">' + dotsHTML() + '</span>' +
+        comboHTML +
+        '<span class="run-count">第 ' + Math.min(run.idx + 1, run.queue.length) + ' / ' + run.queue.length + '</span>' +
+        '<button class="run-exit" id="arena-exit">← 地图</button>' +
+      '</div>' +
+      '<div class="q-card">' +
+        '<div class="q-tag"><i>' + esc(q.famName) + '</i><span>第 ' + q.no + ' 题</span></div>' +
+        retryNote +
+        '<div class="q-stem">' + stemHTML(q.stem) + '</div>' +
+        '<div class="q-opts">' + optsHTML + '</div>' +
+        fb + bar +
       '</div>';
 
-    // 存一轮：族级累计，供学情页用。storeKey 为 null 的题库不落盘（见函数头注释）
-    if (LS) {
-      var store = load();
-      store.rounds.push({ at: Date.now(), n: totalN, ok: okN, mode: state.mode });
-      fams.forEach(function(f){
-        if (!store.fam[f.id]) store.fam[f.id] = { total: 0, ok: 0 };
-        store.fam[f.id].total += f.total;
-        store.fam[f.id].ok += f.ok;
-      });
-      save(store);
+    stage.querySelectorAll('.q-opt').forEach(function(b){
+      b.onclick = function(){ pick(+b.dataset.d, b); };
+    });
+    if (ans) {
+      var fbEl = stage.querySelector('.q-fb');
+      if (fbEl) try { fbEl.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'nearest' }); } catch(e){}
+    }
+    var nx = document.getElementById('arena-next');
+    if (nx) nx.onclick = advance;
+    var ex = document.getElementById('arena-exit');
+    if (ex) ex.onclick = renderMap;
+  }
+
+
+  /* ---------- 判分 ---------- */
+  function comboBonus(c){ return c >= 8 ? 10 : c >= 5 ? 6 : c >= 3 ? 3 : 0; }
+
+  function pick(d, btn){
+    var cur = run.queue[run.idx];
+    if (!cur || cur.ans) return;
+    var q = Q[cur.id];
+    var orig = cur.ord[d];
+    var ok = orig === q.key;
+    cur.ans = { d: d, orig: orig, ok: ok };
+
+    var wasLit = !!G.lit[cur.id];
+    var gain = 0;
+
+    if (ok) {
+      run.combo++;
+      if (run.combo > run.maxCombo) run.maxCombo = run.combo;
+      if (!cur.retry) {
+        // 「一遍过」= 本局第一次作答就答对，与以前是否点亮无关。
+        // 终章抽到的题常常是已点亮的老题，若这里只对新题计数，会出现
+        // 「显示 16/20 却判没过」——两处口径必须先统一。
+        run.firstOk++;
+        if (!wasLit) { G.first[cur.id] = 1; G.lit[cur.id] = 1; gain = XP_OK + comboBonus(run.combo); }
+        else { gain = XP_REP; }
+      } else {
+        // 只有「本该点亮但第一次答错」的题补回来才算 fixed；
+        // 早就点亮过的老题再答一次，只是复习，不进本局战果
+        if (!wasLit) { run.fixed++; G.lit[cur.id] = 1; gain = XP_FIX; }
+        else gain = XP_REP;
+        // 标到原始那条上：结算页据此把「补回来的」与「仍然错的」分开
+        run.queue.forEach(function(e){ if (e.id === cur.id && !e.retry) e.fixed = true; });
+      }
+      run.xp += gain; G.xp += gain;
+      sfx(cur.retry ? 'fix' : 'ok');
+      if (run.combo === 3 || run.combo === 5 || run.combo === 8) sfx('combo');
+    } else {
+      run.combo = 0;
+      sfx('no');
+      if (!cur.retry) {
+        var dup = false;
+        for (var i = run.idx + 1; i < run.queue.length; i++) if (run.queue[i].id === cur.id) dup = true;
+        if (!dup) {
+          var at = Math.min(run.idx + 4, run.queue.length);
+          run.queue.splice(at, 0, { id: cur.id, retry: true, ans: null });
+        }
+        run.wrong.push({ id: cur.id, d: d, orig: orig });
+      }
+    }
+    saveG();
+    renderHUD();
+    renderQ();
+    if (ok && btn) {
+      var right = stage.querySelector('.q-opt.right');
+      burst(right || btn);
+    }
+  }
+
+  function advance(){
+    var cur = run && run.queue[run.idx];
+    if (!cur || !cur.ans) return;
+    run.idx++;
+    renderQ();
+  }
+
+  /* ---------- 地图 ---------- */
+  function renderMap(){
+    // 中途退出：已答的题要记进学情，否则「答了 5 题回地图」这 5 题永远不算数
+    if (run && !run.saved) {
+      var any = run.queue.some(function(e){ return !e.retry && e.ans; });
+      if (any) writeHistory();
+    }
+    run = null;
+    renderHUD();
+    var started = zonesStarted(), zn = ZONES.length, lit0 = litN(), bossOk = lit0 >= BOSS_AT;
+    var zonesHTML = ZONES.map(function(z){
+      var n = zoneLit(z), full = n === z.ids.length;
+      var pct = Math.round((n / z.ids.length) * 100);
+      return '<button class="zone' + (full ? ' full' : '') + '" data-zone="' + z.id + '">' +
+        '<span class="zone-top"><b>' + esc(z.name) + '</b>' +
+          (full ? '<i class="zone-ok">全亮</i>' : '<span class="zone-n">' + n + ' / ' + z.ids.length + '</span>') +
+        '</span>' +
+        '<span class="zone-note">' + esc(z.note || '') + '</span>' +
+        '<span class="zone-bar"><i style="width:' + pct + '%"></i></span>' +
+      '</button>';
+    }).join('');
+
+    var bossHTML = '<button class="zone boss' + (bossOk ? '' : ' locked') + '" data-boss="1">' +
+      '<span class="zone-top"><b>终章 · 混合战场</b>' +
+        (bossOk ? '<span class="zone-n">' + MIX_SIZE + ' 题</span>' : '<i class="zone-lock">未解锁</i>') +
+      '</span>' +
+      '<span class="zone-note">' + (bossOk
+        ? '十二个语法区混在一起，' + MIX_SIZE + ' 题。检验是不是真会了，而不是刚背完。'
+        : '先点亮 ' + BOSS_AT + ' 个语法点再开战（已点亮 ' + lit0 + ' / ' + BOSS_AT + '）') + '</span>' +
+      '<span class="zone-bar"><i style="width:' + Math.round(Math.min(1, lit0 / BOSS_AT) * 100) + '%"></i></span>' +
+    '</button>';
+
+    stage.innerHTML =
+      '<div class="map-head"><div class="map-title">选一个语法区开局</div>' +
+      '<div class="map-sub">每局最多 ' + RUN_SIZE + ' 题，先出还没点亮的。答错不扣分，那道题隔几题会回来一次。</div></div>' +
+      '<div class="zone-grid">' + zonesHTML + bossHTML + '</div>' +
+      '<div class="map-foot"><span class="map-note">' +
+        (litN() >= TOTAL ? '整份练习卷已全部点亮 · ' : '点亮 = 这道题答对过（当场补回也算）· ') +
+        '进度存在这台设备</span>' +
+      '<span class="map-actions"><button class="abtn" id="arena-rand">随机 ' + MIX_SIZE + ' 题</button></span></div>';
+
+    stage.querySelectorAll('[data-zone]').forEach(function(b){
+      b.onclick = function(){ startRun('zone', b.dataset.zone); };
+    });
+    var boss = stage.querySelector('[data-boss]');
+    if (boss) boss.onclick = function(){ if (bossOk) startRun('boss'); };
+    document.getElementById('arena-rand').onclick = function(){ startRun('random'); };
+    if (run === null) { /* map idle */ }
+  }
+
+  /* ---------- 结算 ---------- */
+  function writeHistory(){
+    if (!LS_HIST || run.saved) return;
+    run.saved = true;
+    var store;
+    try { store = JSON.parse(localStorage.getItem(LS_HIST)) || { rounds: [], fam: {} }; }
+    catch(e){ store = { rounds: [], fam: {} }; }
+    store.rounds = store.rounds || []; store.fam = store.fam || {};
+    var n = 0, ok = 0;
+    run.queue.forEach(function(e){
+      if (e.retry || !e.ans) return;
+      n++;
+      var fam = Q[e.id].fam;
+      store.fam[fam] = store.fam[fam] || { total: 0, ok: 0 };
+      store.fam[fam].total++;
+      if (e.ans.ok) { ok++; store.fam[fam].ok++; }
+    });
+    if (n) {
+      store.rounds.push({ at: Date.now(), n: n, ok: ok, mode: run.kind });
+      try { localStorage.setItem(LS_HIST, JSON.stringify(store)); } catch(e){}
+    }
+  }
+
+  function renderResult(){
+    var snap = run;               // 结算按钮要用，先存下来（结尾会清 run）
+    writeHistory();
+    if (run.maxCombo > G.bestCombo) G.bestCombo = run.maxCombo;
+    var rkAfter = rankInfo().i;
+    var plan = run.plan;
+    var planEntries = run.queue.filter(function(e){ return !e.retry; });
+    var firstOk = planEntries.filter(function(e){ return e.ans && e.ans.ok; }).length;
+    var passLine = Math.ceil(plan * BOSS_PASS);
+    // 判定与显示必须同源：都读 firstOk / plan，不能一个读 run.firstOk 一个重算
+    var bossPassed = plan > 0 && firstOk >= passLine;
+    if (run.kind === 'boss' && bossPassed) G.boss = 1;
+    saveG();
+    renderHUD();
+
+    var xp = run.xp, combo = run.maxCombo;
+
+    var chips = planEntries.map(function(e){
+      var cls = e.ans ? (e.ans.ok ? 'ok' : (e.fixed ? 'fix' : 'no')) : '';
+      return '<span class="chip ' + cls + '">' + e.id.replace(/^g/, '') + '</span>';
+    }).join('');
+
+    var fixedSet = {};
+    planEntries.forEach(function(e){ if (e.fixed) fixedSet[e.id] = 1; });
+    var wrongHTML = run.wrong.map(function(w){
+      var q = Q[w.id];
+      var why = q.err[w.orig];
+      var fixed = !!fixedSet[w.id];
+      return '<div class="wrong-item' + (fixed ? ' fixed' : '') + '">' +
+        '<div class="wi-h"><b>' + esc(q.famName) + '</b> · 第 ' + q.no + ' 题' +
+          (fixed ? '<span class="wi-fix">已补回</span>' : '') +
+          '<span class="wi-pick">你选了「' + esc(q.opts[w.orig]) + '」</span>' +
+          '<span class="wi-key">正确「' + esc(q.opts[q.key]) + '」</span></div>' +
+        '<div style="color:var(--a-text);margin-bottom:5px">' + esc(q.stem) + '</div>' +
+        (why ? '<div>→ ' + esc(why) + '</div>' : '') +
+        expHTML(q) +
+      '</div>';
+    }).join('');
+
+    var zoneNow = null;
+    if (run.kind === 'zone') {
+      ZONES.forEach(function(z){ if (z.id === run.famId) zoneNow = z; });
+    }
+    var fullLine = zoneNow && zoneLit(zoneNow) === zoneNow.ids.length
+      ? '<div class="end-s" style="color:var(--a-lime)">「' + esc(zoneNow.name) + '」全亮：' + zoneNow.ids.length + ' 题都点亮了。</div>' : '';
+
+    var rankLine = rkAfter > run.rankBefore
+      ? '<div class="end-s" style="color:var(--a-amber)">段位提升 → ' + esc(RANKS[rkAfter].n) + '</div>' : '';
+
+    var bossLine = run.kind === 'boss'
+      ? (bossPassed
+          ? '<div class="end-s" style="color:var(--a-lime)">终章通过：一遍过 ' + firstOk + ' / ' + plan + '（线是 ' + passLine + '）</div>'
+          : '<div class="end-s">终章还没过：一遍过要到 ' + passLine + ' 题，本局 ' + firstOk + ' 题。再来一次。</div>')
+      : '';
+
+    var rest = '';
+    if (Date.now() - run.started > 0 && (Date.now() - SESSION_START) > 20 * 60 * 1000) {
+      rest = '<div class="end-s" style="margin-top:10px">已经练了 ' + Math.round((Date.now() - SESSION_START) / 60000) +
+        ' 分钟。站起来看看远处，再回来接着闯。</div>';
     }
 
-    resEl.querySelectorAll('[data-fam]').forEach(function(a){
-      a.onclick = function(e){ e.preventDefault(); startFam(a.dataset.fam); };
-    });
-    var again = document.getElementById(PFX + '-again');
-    if (again) again.onclick = function(){
-      if (state.mode === 'fam' && state.famId) startFam(state.famId);
-      else startRound(true);
-    };
-    resEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
+    var againLabel = run.kind === 'zone' ? '再来一局' : (run.kind === 'boss' ? '再战终章' : '再来一局');
 
-  /* ---------- 三种开局 ---------- */
-  // 一轮：固定 17 题，覆盖全部族
-  // scroll 只在用户主动开局时执行：首屏进来不该被拽到题目中间，
-  // 那是页面顶部的 hero 与「本页只能练单选」的说明，跳过了读者就不知道范围。
-  function startRound(scroll){
-    state = { queue: BANK.round.slice(), idx: 0, answers: [], mode: 'round', famLabel: '' };
-    resEl.innerHTML = '';
-    renderQ();
-    if (scroll) cardEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
-  // 单族：把该族所有题都排上（含一轮里没抽到的）
-  function startFam(famId){
-    var f = BANK.fams.find(function(x){ return x.id === famId; });
-    if (!f) return;
-    state = { queue: f.ids.slice(), idx: 0, answers: [], mode: 'fam', famLabel: f.name, famId: f.id };
-    resEl.innerHTML = '';
-    renderQ();
-    cardEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
-
-  /* 题库首页：先让用户挑范围（分类练 / 整套），而不是一进来就压 100 题。
-     只有 autoStart === false 的题库走这里。 */
-  function renderIntro(){
-    dots.innerHTML = '';
-    countEl.textContent = '';
-    var fams = BANK.fams.map(function(f){
-      return '<button class="qz-fam-pick" data-fam="' + f.id + '">' +
-        '<b>' + esc(f.name) + '</b><span>' + f.ids.length + ' 题</span></button>';
-    }).join('');
-    root.innerHTML =
-      '<div style="font-size:13.4px;color:var(--text-2);line-height:1.75;margin-bottom:16px">' +
-        '按类练一小块，或整套连做。每题选完立即判分，给出<b>正确答案 + 解析</b>；选错的还会指出你那一项错在哪。' +
+    stage.innerHTML =
+      '<div class="end-hero">' +
+        '<span class="end-n">' + firstOk + '<small> / ' + plan + '</small></span>' +
+        '<span class="end-side"><span class="end-t">一遍过</span>' +
+          '<span class="end-s">本局 +' + xp + ' XP · 最高连击 x' + combo +
+          (run.fixed ? ' · 补回 ' + run.fixed + ' 题' : '') + '</span>' +
+          rankLine + bossLine + fullLine + rest +
+        '</span>' +
       '</div>' +
-      '<div class="qz-fam-grid">' + fams + '</div>' +
-      '<div class="qz-bar"><span class="qz-note">共 ' + BANK.questions.length + ' 题 · ' + BANK.fams.length + ' 类</span>' +
-        '<span class="qz-bar-r"><button class="btn primary" id="' + PFX + '-all">整套 ' + BANK.questions.length + ' 题 →</button></span></div>';
-    root.querySelectorAll('.qz-fam-pick').forEach(function(b){
-      b.onclick = function(){ startFam(b.dataset.fam); };
-    });
-    document.getElementById(PFX + '-all').onclick = function(){ startRound(true); };
+      '<div class="end-chips">' + chips + '</div>' +
+      '<div class="end-s" style="margin-top:-6px;margin-bottom:4px">数字是卷面题号：' +
+        '<span class="chip ok" style="margin:0 2px">一遍对</span>' +
+        '<span class="chip fix" style="margin:0 2px">补回</span>' +
+        '<span class="chip no" style="margin:0 2px">仍错</span></div>' +
+      (wrongHTML
+        ? '<div class="end-sec-t">本局错过的题' +
+          (run.fixed ? '（' + run.fixed + ' 题已当场补回）' : '') +
+          ' · 都会再出</div>' + wrongHTML
+        : '<div class="end-s">这一局没错题。</div>') +
+      '<div class="end-actions">' +
+        '<button class="abtn primary" id="arena-again">' + againLabel + '</button>' +
+        '<button class="abtn" id="arena-map">回到地图</button>' +
+      '</div>';
+
+    document.getElementById('arena-map').onclick = renderMap;
+
+    if (run.kind === 'boss' && G.boss) sfx('win');
+    else if (firstOk === plan) sfx('win');
+    run = null;
+    // 结算按钮重新绑定：此刻 run 已清空，必须用快照决定「再来一局」开哪个范围
+    document.getElementById('arena-again').onclick = function(){
+      if (snap.kind === 'zone') startRun('zone', snap.famId);
+      else if (snap.kind === 'boss') startRun('boss');
+      else startRun('random');
+    };
   }
 
-  if (BANK.autoStart === false) renderIntro();
-  else startRound(false);
+  /* ---------- 键盘 ---------- */
+  document.addEventListener('keydown', function(e){
+    if (!run) return;
+    var cur = run.queue[run.idx];
+    if (!cur) return;
+    var k = e.key;
+    if (/^[1-4]$/.test(k)) { e.preventDefault(); pick(+k - 1); return; }
+    var p = LET.indexOf(k.toUpperCase());
+    if (p >= 0 && p < Q[cur.id].opts.length) { e.preventDefault(); pick(p); return; }
+    if (k === 'Enter' || k === ' ') {
+      if (cur.ans) { e.preventDefault(); advance(); }
+      else { e.preventDefault(); }
+    }
+    if (k === 'Escape') { e.preventDefault(); renderMap(); }
+  });
+
+  /* ---------- 启动 ---------- */
+  renderHUD();
+  renderMap();
 })();
 </script>
 </main>

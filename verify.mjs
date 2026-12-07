@@ -989,6 +989,28 @@ for (const f of ALL_HTML) {
       ok(!drills.includes('yq-gram100-v1'), '真题页不碰练习卷的键');
       ok(!/LS = 'yq-single-v1'/.test(drills + drills100), '判分脚本不再写死存储键（已参数化）');
     }
+    // 闯关引擎（practice-grammar.html）：游戏进度与学情记录必须是两份存储，
+    // 且所有玩法阈值都从题数/数据派生，不允许写死「30 题解锁」这类魔数。
+    {
+      ok(drills100.includes('gameKey') && drills100.includes('yq-arena-v1'),
+        '闯关页有独立的游戏进度存储 yq-arena-v1');
+      ok(!/yq-arena-v1/.test(drills), '真题诊断页不碰闯关进度');
+      const mkey = drills100.match(/\"storeKey\":\"(\S+?)\"/);
+      ok(!!mkey && mkey[1] === 'yq-gram100-v1', '闯关页仍写学情用的 yq-gram100-v1');
+      ok(drills100.includes('Math.round(TOTAL * 0.3)'), '终章解锁线由总题数派生（30%）');
+      ok(drills100.includes('var BOSS_PASS = 0.8'), '终章通过线显式声明');
+      ok(drills100.includes('prefers-reduced-motion'), '闯关页支持减弱动效');
+      ok(!drills100.includes('setInterval'), '闯关页没有倒计时/定时器');
+      // 每区题量必须与数据模块一致（地图上的 0/17 不能是写死的）
+      const bank100 = banks100.find((b) => b.prefix === 'g100');
+      for (const f of GRAM100_BY_FAM) {
+        const z = bank100.fams.find((x) => x.id === f.fam);
+        ok(!!z && z.ids.length === f.count, `分区「${f.name}」题量 ${f.count} 与数据模块一致`);
+      }
+      const zoneCount = (drills100.match(/\"fams\":[\[]/g) || []).length;
+      ok(zoneCount === 1, `闯关页只内嵌一份分区表（${zoneCount}）`);
+    }
+
     ok(drills100.includes('答案与解析为本站推导') || drills100.includes('逐题推导'),
       '练习卷页标明「答案与解析为逐题推导」');
     ok(drills100.includes('只有答题卡') && drills100.includes('没有答案区'),
@@ -997,14 +1019,14 @@ for (const f of ALL_HTML) {
     // 入口互通：两个子页的二级标签必须互相链接，且语法总览指向练习卷页
     for (const [name, html, active] of [
       ['真题诊断页', drills, '真题诊断'],
-      ['练习卷页', drills100, '语法复习卷'],
+      ['闯关页', drills100, '语法闯关'],
     ]) {
       ok(html.includes('href="practice.html"') && html.includes('href="practice-grammar.html"'),
         `${name} 含两个子页切换链接`);
       ok(html.includes(`<b>${active}</b>`), `${name} 面包屑标出当前位置「${active}」`);
     }
     const gramOv = readFileSync('special-grammar.html', 'utf8');
-    ok(gramOv.includes('practice-grammar.html'), '语法总览链接到练习卷页');
+    ok(gramOv.includes('practice-grammar.html'), '语法总览链接到语法闯关页');
     ok(gramOv.includes(String(GRAM100_STATS.total)), '语法总览写明练习卷题数');
 
     // 每题库存一页，DOM id 各自唯一
