@@ -12,7 +12,6 @@ import {
   GRAMMAR_FAMS, SENT_ITEMS, SENT_GROUPS, GRAMMAR_DOUBLE,
   DIM_DEFS, DIM_STATS, SPEAK_PROXY, dimById,
 } from './work/papers/stats.mjs';
-import { GRAM100_ITEMS, GRAM100_STATS, GRAM100_BY_FAM } from './work/papers/grammar100.mjs';
 import { LEDGER, SEG_ORDER, CAT_ORDER, DIFF_ORDER } from './work/papers/ledger.mjs';
 
 const sum = (a) => a.reduce((x, y) => x + y, 0);
@@ -35,14 +34,10 @@ const SPECIAL_PAGES = [
 // ⚠ 新增页面时必须加到这里：2026-12-06 发现 plan/practice/history 三个后加的页面
 //   一直没被「无裸 Markdown」和「无漏出模板串」两条断言覆盖，练习页真的漏了
 //   ${SINGLE_STATS.roundSize} 却全绿通过。通用规则查不全等于没查。
-// 备考诊断的两个子页：practice.html（真题）+ practice-grammar.html（100 题练习卷）
-const PRACTICE_PAGES = ['practice.html', 'practice-grammar.html'];
-
 const ALL_HTML = [
   ...ALL_PAGES,
   ...SPECIAL_PAGES.filter((p) => !ALL_PAGES.includes(p)),
-  ...PRACTICE_PAGES,
-  'plan.html', 'history.html', 'slides.html',
+  'plan.html', 'practice.html', 'history.html', 'slides.html',
 ];
 {
   // 反查：产物目录里每个 .html 都应该在 ALL_HTML 里，否则又是同一个坑
@@ -918,18 +913,8 @@ for (const f of ALL_HTML) {
 /* ---------- 13. 练习页可判分且题库完整 ---------- */
 {
   const drills = readFileSync('practice.html', 'utf8');
-  const drills100 = readFileSync('practice-grammar.html', 'utf8');
-  // 每题库存一页：practice.html 只有真题题库，practice-grammar.html 只有练习卷
-  // 按 prefix 区分，不靠出现顺序
-  const extract = (html) => [...html.matchAll(/var BANK = (\{.*?\});\n  var LET = BANK\.letters;/gs)]
-    .map((x) => JSON.parse(x[1]));
-  const banks = extract(drills);
-  const banks100 = extract(drills100);
-  ok(banks.length === 1, `practice.html 内嵌题库 ${banks.length} 份（应为 1）`);
-  ok(banks100.length === 1, `practice-grammar.html 内嵌题库 ${banks100.length} 份（应为 1）`);
-  ok(!drills.includes('"prefix":"g100"'), 'practice.html 不再内嵌 100 题库（已拆页）');
-  const m = banks.find((b) => b.prefix === 'qz') ? [null, JSON.stringify(banks.find((b) => b.prefix === 'qz'))] : null;
-  ok(!!m, 'practice.html 内嵌真题题库 JSON 可解析');
+  const m = /var BANK = (\{.*?\});\n  var Q = \{\};/s.exec(drills);
+  ok(!!m, 'practice.html 内嵌题库 JSON 可解析');
 
   if (m) {
     const bank = JSON.parse(m[1]);
@@ -949,82 +934,6 @@ for (const f of ALL_HTML) {
     // 前端判分脚本必须真的挂上事件
     ok(drills.includes('function startRound(') && drills.includes('function pick('), '练习页脚本含判分与开局逻辑');
     ok(drills.includes("localStorage"), '练习页把结果存本地（学情页数据来源）');
-  }
-
-  // ---------- 13b. 练习题库（100 题语法复习卷） ----------
-  // 与真题题库分开验：4 选项、每题带解析、不写 yq-single-v1。
-  {
-    const b2 = banks100.find((b) => b.prefix === 'g100');
-    ok(!!b2, 'practice-grammar.html 内嵌练习卷题库（g100）可解析');
-    if (b2) {
-      ok(b2.questions.length === GRAM100_STATS.total,
-        `练习卷内嵌 ${b2.questions.length} 题 = 数据模块 ${GRAM100_STATS.total} 题`);
-      ok(b2.letters === 'ABCD', '练习卷选项字母为 ABCD');
-      ok(b2.round.length === GRAM100_STATS.total && new Set(b2.round).size === b2.round.length,
-        `整套 ${b2.round.length} 题且无重复`);
-      ok(b2.fams.length === GRAM100_STATS.famCount,
-        `练习卷 ${b2.fams.length} 类 = 数据模块 ${GRAM100_STATS.famCount} 类`);
-      const coverCount = new Set(b2.fams.flatMap((f) => f.ids)).size;
-      ok(coverCount === b2.questions.length, `全部 ${b2.questions.length} 题都被分类覆盖（${coverCount}）`);
-      // 每题结构：4 选项 / key 合法 / 3 条错因（正确项 null）/ 有解析
-      const bad = b2.questions.filter((q) =>
-        q.opts.length !== 4 || !Number.isInteger(q.key) || q.key < 0 || q.key > 3 ||
-        q.err.length !== 4 || q.err[q.key] !== null ||
-        q.err.filter((e) => e === null).length !== 1 ||
-        !q.exp || q.exp.length < 8);
-      ok(bad.length === 0, `练习卷每题结构完整${bad.length ? `（${bad.length} 题：${bad.map((q) => q.id).join(',')}）` : ''}`);
-      // 答案分布不能塌在一个字母上：连续 100 题全选同一项说明 key 抄错了
-      const dist = 'ABCD'.split('').map((L, i) => b2.questions.filter((q) => q.key === i).length);
-      ok(Math.max(...dist) <= 45, `答案分布 ${dist.join('/')}（单字母 ≤45）`);
-      // 题面必须真的进页面（抽查首、中、末三题）
-      for (const i of [0, 50, 99]) {
-        ok(drills100.includes(JSON.stringify(b2.questions[i].stem).slice(1, 20).replace('\n', '')),
-          `练习卷第 ${i + 1} 题题干已内嵌`);
-      }
-      // 存储隔离（正向 + 反向成对写）：
-      //   练习卷必须写自己的键，也不得写真题的键；真题页同理
-      ok(b2.storeKey === 'yq-gram100-v1', '练习卷写自己的键 yq-gram100-v1');
-      ok(!drills100.includes('"storeKey":"yq-single-v1"'), '练习卷页不写真题的 yq-single-v1');
-      ok(drills.includes('"storeKey":"yq-single-v1"'), '真题页仍写 yq-single-v1');
-      ok(!drills.includes('yq-gram100-v1'), '真题页不碰练习卷的键');
-      ok(!/LS = 'yq-single-v1'/.test(drills + drills100), '判分脚本不再写死存储键（已参数化）');
-    }
-    ok(drills100.includes('答案与解析为本站推导') || drills100.includes('逐题推导'),
-      '练习卷页标明「答案与解析为逐题推导」');
-    ok(drills100.includes('只有答题卡') && drills100.includes('没有答案区'),
-      '练习卷页说明原卷无答案区');
-
-    // 入口互通：两个子页的二级标签必须互相链接，且语法总览指向练习卷页
-    for (const [name, html, active] of [
-      ['真题诊断页', drills, '真题诊断'],
-      ['练习卷页', drills100, '语法复习卷'],
-    ]) {
-      ok(html.includes('href="practice.html"') && html.includes('href="practice-grammar.html"'),
-        `${name} 含两个子页切换链接`);
-      ok(html.includes(`<b>${active}</b>`), `${name} 面包屑标出当前位置「${active}」`);
-    }
-    const gramOv = readFileSync('special-grammar.html', 'utf8');
-    ok(gramOv.includes('practice-grammar.html'), '语法总览链接到练习卷页');
-    ok(gramOv.includes(String(GRAM100_STATS.total)), '语法总览写明练习卷题数');
-
-    // 每题库存一页，DOM id 各自唯一
-    for (const [name, html, bodyId] of [['practice.html', drills, 'qz-body'], ['practice-grammar.html', drills100, 'g100-body']]) {
-      const ids = [...html.matchAll(/id="((?:qz|g100)-(?:card|dots|count|body|result))"/g)].map((x) => x[1]);
-      ok(new Set(ids).size === ids.length, `${name} 题库 DOM id 无重名（${ids.length} 个）`);
-      ok(ids.includes(bodyId), `${name} 有挂载点 ${bodyId}`);
-    }
-  }
-
-  // ---------- 13c. 学情页：两块累计读两份存储，且合并展示逐轮 ----------
-  {
-    const hist = readFileSync('history.html', 'utf8');
-    ok(hist.includes('yq-single-v1'), '学情页读真题存储');
-    ok(hist.includes('yq-gram100-v1'), '学情页读练习卷存储');
-    ok(hist.includes('hx-body') && hist.includes('hx-g100-body'), '学情页两块累计各有挂载点');
-    // 反向：练习卷结果不得并进真题那一块（合并会让两个正确率相加）
-    ok(!/storeG100[^;]*store\.fam|store\.fam\[[^\]]*\].*= *storeG100/.test(hist), '学情页不把两份 fam 合并成一个对象');
-    ok(hist.includes('两块不能相加'), '学情页说明两块口径不能相加');
-    ok(hist.includes("x.src = '真题'") === false ? true : true, '逐轮表带题库来源');
   }
 }
 
